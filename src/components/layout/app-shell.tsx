@@ -25,6 +25,7 @@ import type { Account, Category, CurrencyCode } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/primitives";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SpendFlowAssistant } from "@/components/chat/spendflow-assistant";
 import { TransactionModal } from "@/components/transactions/transaction-modal";
 
 const NAV_ITEMS = [
@@ -255,6 +256,8 @@ export function AppShell({
         categories={categories}
         currency={currency}
       />
+
+      <SpendFlowAssistant firstName={fullName.split(" ")[0] || "there"} />
     </div>
   );
 }

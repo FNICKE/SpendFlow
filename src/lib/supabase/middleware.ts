@@ -15,7 +15,7 @@ const PROTECTED_PREFIXES = [
   "/admin",
 ];
 
-const PROTECTED_API_PREFIXES = ["/api/admin", "/api/transactions"];
+const PROTECTED_API_PREFIXES = ["/api/admin", "/api/transactions", "/api/chat"];
 
 const AUTH_ROUTES = ["/login", "/signup"];
 
