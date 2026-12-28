@@ -134,7 +134,7 @@ export default async function HomePage() {
               return (
                 <div
                   key={item.title}
-                  className="editorial-card rounded-[22px] p-6"
+                  className="editorial-card rounded-2xl p-6"
                 >
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg">
                     <Icon className="h-5 w-5" />

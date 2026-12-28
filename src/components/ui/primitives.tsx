@@ -78,7 +78,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "editorial-card rounded-[22px] text-card-foreground",
+        "editorial-card rounded-2xl text-card-foreground",
         className
       )}
       {...props}
@@ -203,12 +203,12 @@ export function Modal({
       aria-label={title}
     >
       <div
-        className="fixed inset-0 bg-[#0c1210]/55 backdrop-blur-xs"
+        className="fixed inset-0 bg-[#171717]/45 backdrop-blur-xs"
         onClick={onClose}
       />
       <div
         className={cn(
-          "relative z-10 w-full rounded-[24px] border border-border bg-card shadow-2xl max-h-[90vh] flex flex-col",
+          "relative z-10 w-full rounded-2xl border border-border bg-card shadow-2xl max-h-[90vh] flex flex-col",
           maxWidth
         )}
       >
@@ -251,7 +251,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[22px] border border-dashed border-border-strong bg-muted/50 px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong bg-muted/50 px-6 py-12 text-center">
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary-soft-fg">
         {icon}
       </div>

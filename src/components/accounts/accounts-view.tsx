@@ -200,15 +200,15 @@ export function AccountsView({
       </div>
 
       {accounts.length > 0 && (
-        <div className="editorial-hero relative overflow-hidden rounded-[22px] p-6">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/8 blur-2xl" />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#b7d7c8]">
+        <div className="editorial-hero relative overflow-hidden rounded-2xl p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#c0d5ff]">
             Total Balance Across All Accounts
           </p>
           <p className="mt-2 text-3xl font-extrabold tracking-tight tabular-nums">
             {formatCurrency(totalNetWorth, currency)}
           </p>
-          <p className="mt-1.5 text-xs text-[#b7d7c8]/90">
+          <p className="mt-1.5 text-xs text-[#d5e2ff]/90">
             Calculated from opening balances, income, expenses, and internal transfers.
           </p>
         </div>

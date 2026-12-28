@@ -6,13 +6,18 @@ import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
+  Banknote,
+  CreditCard,
+  Landmark,
   Percent,
   PiggyBank,
+  Smartphone,
   TrendingUp,
   Wallet,
 } from "lucide-react";
 import { getCurrentUserContext } from "@/lib/data";
-import type { TransactionWithRelations } from "@/lib/types";
+import { ACCOUNT_TYPES } from "@/lib/constants";
+import type { AccountType, TransactionWithRelations } from "@/lib/types";
 import {
   cn,
   formatCurrency,
@@ -34,6 +39,13 @@ export const metadata: Metadata = {
   title: "Dashboard",
 };
 
+const ACCOUNT_ICON: Record<AccountType, typeof Landmark> = {
+  bank: Landmark,
+  cash: Banknote,
+  credit_card: CreditCard,
+  wallet: Smartphone,
+};
+
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -47,33 +59,73 @@ export default async function DashboardPage({
   const { supabase, user, profile, accounts, categories } =
     await getCurrentUserContext();
 
-  const [trendTxRes, monthTxRes, budgetsRes] = await Promise.all([
-    supabase
-      .from("transactions")
-      .select("type, amount, transaction_date")
-      .eq("user_id", user.id)
-      .gte("transaction_date", trendStart)
-      .lte("transaction_date", monthEnd),
-    supabase
-      .from("transactions")
-      .select(
-        "*, accounts(id, name, type), categories(id, name, color, icon, type)"
-      )
-      .eq("user_id", user.id)
-      .gte("transaction_date", monthStart)
-      .lte("transaction_date", monthEnd)
-      .order("transaction_date", { ascending: false })
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("budgets")
-      .select("*")
-      .eq("user_id", user.id)
-      .eq("month", monthStart),
-  ]);
+  const [trendTxRes, monthTxRes, budgetsRes, allTxRes, transfersRes] =
+    await Promise.all([
+      supabase
+        .from("transactions")
+        .select("type, amount, transaction_date")
+        .eq("user_id", user.id)
+        .gte("transaction_date", trendStart)
+        .lte("transaction_date", monthEnd),
+      supabase
+        .from("transactions")
+        .select(
+          "*, accounts(id, name, type), categories(id, name, color, icon, type)"
+        )
+        .eq("user_id", user.id)
+        .gte("transaction_date", monthStart)
+        .lte("transaction_date", monthEnd)
+        .order("transaction_date", { ascending: false })
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("budgets")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("month", monthStart),
+      supabase
+        .from("transactions")
+        .select("account_id, type, amount")
+        .eq("user_id", user.id),
+      supabase
+        .from("transfers")
+        .select("from_account_id, to_account_id, amount")
+        .eq("user_id", user.id),
+    ]);
 
   const monthTransactions = (monthTxRes.data ?? []) as unknown as TransactionWithRelations[];
   const trendTransactions = trendTxRes.data ?? [];
   const budgets = budgetsRes.data ?? [];
+
+  // Live account balances (opening balance + all transactions + internal transfers)
+  const deltaByAccount = new Map<string, number>();
+  for (const row of allTxRes.data ?? []) {
+    const amt = Number(row.amount);
+    const delta = row.type === "income" ? amt : -amt;
+    deltaByAccount.set(
+      row.account_id,
+      (deltaByAccount.get(row.account_id) ?? 0) + delta
+    );
+  }
+  for (const tr of transfersRes.data ?? []) {
+    const amt = Number(tr.amount);
+    deltaByAccount.set(
+      tr.from_account_id,
+      (deltaByAccount.get(tr.from_account_id) ?? 0) - amt
+    );
+    deltaByAccount.set(
+      tr.to_account_id,
+      (deltaByAccount.get(tr.to_account_id) ?? 0) + amt
+    );
+  }
+  const accountBalances = accounts.map((acc) => ({
+    ...acc,
+    current_balance:
+      Number(acc.opening_balance) + (deltaByAccount.get(acc.id) ?? 0),
+  }));
+  const totalAccountBalance = accountBalances.reduce(
+    (sum, acc) => sum + acc.current_balance,
+    0
+  );
 
   // Summary KPIs
   let totalIncome = 0;
@@ -156,23 +208,24 @@ export default async function DashboardPage({
         <MonthSwitcher monthKey={monthKey} />
       </div>
 
-      {/* KPI cards: Hero Net Balance + 3 supporting cards */}
+      {/* KPI cards: Hero Total Account Balance + 3 monthly cards */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-12">
-        <div className="editorial-hero relative overflow-hidden rounded-[22px] p-6 xl:col-span-4">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/8 blur-2xl" />
+        <div className="editorial-hero relative overflow-hidden rounded-2xl p-6 xl:col-span-4">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#b7d7c8]">
-              Net Cashflow ({label})
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#c0d5ff]">
+              Total Account Balance
             </p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/12 text-[#fdfaf3]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white">
               <Wallet className="h-4.5 w-4.5" />
             </span>
           </div>
           <p className="mt-3 text-3xl font-extrabold tracking-tight tabular-nums">
-            {formatCurrency(netBalance, currency)}
+            {formatCurrency(totalAccountBalance, currency)}
           </p>
-          <span className="mt-3 inline-flex items-center rounded-full bg-white/14 px-2.5 py-0.5 text-xs font-semibold text-[#e6f4ec]">
-            {netBalance >= 0 ? "Positive month" : "Spending exceeded income"}
+          <span className="mt-3 inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums">
+            {label} net: {netBalance >= 0 ? "+" : ""}
+            {formatCurrency(netBalance, currency)}
           </span>
         </div>
 
@@ -228,6 +281,84 @@ export default async function DashboardPage({
           </p>
         </Card>
       </div>
+
+      {/* Accounts & Balances strip */}
+      <Card className="p-5 sm:p-6">
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold tracking-tight text-foreground">
+              Accounts &amp; Balances
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              Live money across your {accountBalances.length}{" "}
+              {accountBalances.length === 1 ? "account" : "accounts"} (includes transfers)
+            </p>
+          </div>
+          <Link
+            href="/accounts"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover"
+          >
+            Manage
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {accountBalances.length === 0 ? (
+          <EmptyState
+            icon={<Wallet className="h-5 w-5" />}
+            title="No accounts yet"
+            description="Create a bank account, cash wallet, or credit card to track your balance."
+            action={
+              <Link
+                href="/accounts"
+                className="inline-flex h-9 items-center rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
+              >
+                Add account
+              </Link>
+            }
+          />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {accountBalances.map((acc) => {
+              const Icon = ACCOUNT_ICON[acc.type] ?? Wallet;
+              const typeLabel =
+                ACCOUNT_TYPES.find((t) => t.value === acc.type)?.label ??
+                acc.type;
+              return (
+                <Link
+                  key={acc.id}
+                  href="/accounts"
+                  className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3.5 transition hover:border-border-strong hover:bg-muted"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {acc.name}
+                      </p>
+                      <p className="truncate text-[11px] text-muted-foreground">
+                        {typeLabel}
+                      </p>
+                    </div>
+                  </div>
+                  <p
+                    className={cn(
+                      "shrink-0 text-sm font-bold tabular-nums",
+                      acc.current_balance >= 0
+                        ? "text-foreground"
+                        : "text-expense"
+                    )}
+                  >
+                    {formatCurrency(acc.current_balance, currency)}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </Card>
 
       {/* Charts row */}
       <div className="grid gap-5 lg:grid-cols-12">

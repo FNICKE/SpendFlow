@@ -80,17 +80,17 @@ export function ReportsView({
 
       {/* KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="editorial-hero rounded-[22px] p-5">
+        <div className="editorial-hero rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#b7d7c8]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#c0d5ff]">
               Net Savings (12 Mo)
             </span>
-            <Wallet className="h-4 w-4 text-[#fdfaf3]" />
+            <Wallet className="h-4 w-4 text-white" />
           </div>
           <p className="mt-3 text-2xl font-extrabold tabular-nums">
             {formatCurrency(totals.savings, currency)}
           </p>
-          <p className="mt-1 text-xs text-[#b7d7c8]">
+          <p className="mt-1 text-xs text-[#d5e2ff]">
             Savings rate: {totals.savingsRate.toFixed(1)}%
           </p>
         </div>

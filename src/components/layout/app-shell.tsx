@@ -159,7 +159,7 @@ export function AppShell({
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-[#0c1210]/55 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#171717]/45 backdrop-blur-xs"
             onClick={() => setSidebarOpen(false)}
           />
           <aside className="relative z-10 flex h-full w-72 flex-col border-r border-border bg-sidebar shadow-2xl">
