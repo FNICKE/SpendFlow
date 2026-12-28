@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid, requireAuthedSession } from "@/lib/supabase/security";
 import { escapeCsvCell } from "@/lib/utils";
 
 export async function GET(request: Request) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const auth = await requireAuthedSession(supabase);
 
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
+
+  const user = auth.user;
 
   const { searchParams } = new URL(request.url);
   const scopeAll = searchParams.get("scope") === "all";
@@ -50,10 +51,10 @@ export async function GET(request: Request) {
   if (type === "income" || type === "expense") {
     query = query.eq("type", type);
   }
-  if (category) {
+  if (category && isUuid(category)) {
     query = query.eq("category_id", category);
   }
-  if (account) {
+  if (account && isUuid(account)) {
     query = query.eq("account_id", account);
   }
   if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) {

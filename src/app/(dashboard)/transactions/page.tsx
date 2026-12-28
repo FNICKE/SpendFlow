@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getCurrentUserContext } from "@/lib/data";
+import { isUuid } from "@/lib/supabase/security";
 import type { TransactionWithRelations } from "@/lib/types";
 import { TransactionsView } from "@/components/transactions/transactions-view";
 
@@ -26,8 +27,8 @@ export default async function TransactionsPage({
   const q = params.q?.trim() || "";
   const type =
     params.type === "income" || params.type === "expense" ? params.type : "";
-  const category = params.category || "";
-  const account = params.account || "";
+  const category = params.category && isUuid(params.category) ? params.category : "";
+  const account = params.account && isUuid(params.account) ? params.account : "";
   const from = params.from && /^\d{4}-\d{2}-\d{2}$/.test(params.from) ? params.from : "";
   const to = params.to && /^\d{4}-\d{2}-\d{2}$/.test(params.to) ? params.to : "";
   const page = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);

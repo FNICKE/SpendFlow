@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isSafeInternalRedirect } from "@/lib/supabase/security";
 import { MfaVerifyForm } from "@/components/auth/mfa-verify-form";
 
 export const metadata: Metadata = {
@@ -11,11 +12,7 @@ export default async function MfaVerifyPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const params = await searchParams;
-  const rawNext = params.next ?? "/dashboard";
-  const safeNext =
-    rawNext.startsWith("/") && !rawNext.startsWith("//")
-      ? rawNext
-      : "/dashboard";
+  const safeNext = isSafeInternalRedirect(params.next);
 
   return <MfaVerifyForm nextPath={safeNext} />;
 }

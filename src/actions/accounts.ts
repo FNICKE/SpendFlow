@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid, requireAuthedSession } from "@/lib/supabase/security";
 import { accountSchema } from "@/lib/validators/schemas";
 import type { ActionResult, AccountType } from "@/lib/types";
 
@@ -19,11 +20,9 @@ export async function createAccount(input: {
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase.from("accounts").insert({
     user_id: user.id,
@@ -53,6 +52,7 @@ export async function updateAccount(
     opening_balance: number | string;
   }
 ): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid account ID." };
   const parsed = accountSchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -62,11 +62,9 @@ export async function updateAccount(
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("accounts")
@@ -92,12 +90,11 @@ export async function updateAccount(
 }
 
 export async function deleteAccount(id: string): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid account ID." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("accounts")
@@ -109,7 +106,8 @@ export async function deleteAccount(id: string): Promise<ActionResult> {
     if (error.code === "23503") {
       return {
         success: false,
-        error: "Cannot delete this account because it has existing transactions.",
+        error:
+          "Cannot delete this account because it is linked to existing transactions, transfers, or recurring rules.",
       };
     }
     return { success: false, error: error.message };

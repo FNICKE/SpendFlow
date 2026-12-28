@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "./env";
+import { sessionNeedsMfa } from "./security";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -13,6 +14,8 @@ const PROTECTED_PREFIXES = [
   "/settings",
   "/admin",
 ];
+
+const PROTECTED_API_PREFIXES = ["/api/admin", "/api/transactions"];
 
 const AUTH_ROUTES = ["/login", "/signup"];
 
@@ -53,10 +56,17 @@ export async function updateSession(request: NextRequest) {
   const isProtected = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
+  const isProtectedApi = PROTECTED_API_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
   const isAuthPage = AUTH_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
   const isMfaPage = pathname === "/mfa-verify";
+
+  if (isProtectedApi && !user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   if ((isProtected || isMfaPage) && !user) {
     const url = request.nextUrl.clone();
@@ -65,10 +75,15 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && (isProtected || isAuthPage || isMfaPage)) {
-    const { data: aal } =
-      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    const needsMfa = aal?.nextLevel === "aal2" && aal?.currentLevel !== "aal2";
+  if (user && (isProtected || isProtectedApi || isAuthPage || isMfaPage)) {
+    const needsMfa = await sessionNeedsMfa(supabase);
+
+    if (needsMfa && isProtectedApi) {
+      return NextResponse.json(
+        { error: "Two-factor verification required" },
+        { status: 403 }
+      );
+    }
 
     if (needsMfa && isProtected) {
       const url = request.nextUrl.clone();

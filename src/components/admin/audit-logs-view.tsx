@@ -10,10 +10,10 @@ import {
   ChevronRight,
   Eye,
   PencilLine,
-  PlusCircle,
   Search,
   ShieldCheck,
   Trash2,
+  UserCheck,
   X,
 } from "lucide-react";
 import type { AuditAction, AuditLog } from "@/lib/types";
@@ -27,23 +27,34 @@ import {
   Select,
 } from "@/components/ui/primitives";
 
+export interface AuditUserOption {
+  id: string;
+  label: string;
+}
+
 const ENTITY_OPTIONS = [
+  { value: "auth_users", label: "Auth / Login" },
+  { value: "profiles", label: "Profiles" },
   { value: "transactions", label: "Transactions" },
   { value: "accounts", label: "Accounts" },
   { value: "budgets", label: "Budgets" },
   { value: "categories", label: "Categories" },
   { value: "recurring_transactions", label: "Recurring" },
   { value: "transfers", label: "Transfers" },
-  { value: "profiles", label: "Profiles" },
 ];
 
 const ACTION_META: Record<
   AuditAction,
-  { label: string; variant: "income" | "primary" | "expense" }
+  { label: string; variant: "income" | "primary" | "expense" | "warning" | "neutral" }
 > = {
   INSERT: { label: "Created", variant: "income" },
   UPDATE: { label: "Updated", variant: "primary" },
   DELETE: { label: "Deleted", variant: "expense" },
+  SIGN_UP: { label: "Signed up", variant: "income" },
+  SIGN_IN: { label: "Signed in", variant: "primary" },
+  EMAIL_CONFIRMED: { label: "Email verified", variant: "income" },
+  PASSWORD_CHANGE: { label: "Password changed", variant: "warning" },
+  AUTH_UPDATE: { label: "Auth updated", variant: "warning" },
 };
 
 function formatTimestamp(iso: string): string {
@@ -68,6 +79,7 @@ export function AuditLogsView({
   pageSize,
   errorMessage,
   counts,
+  users,
   initialFilters,
 }: {
   logs: AuditLog[];
@@ -77,14 +89,16 @@ export function AuditLogsView({
   errorMessage: string | null;
   counts: {
     total: number;
-    inserts: number;
+    authEvents: number;
     updates: number;
     deletes: number;
   };
+  users: AuditUserOption[];
   initialFilters: {
     q: string;
     action: string;
     entity: string;
+    user: string;
   };
 }) {
   const router = useRouter();
@@ -94,7 +108,10 @@ export function AuditLogsView({
 
   const totalPages = Math.max(1, Math.ceil(totalMatching / pageSize));
   const hasFilters = Boolean(
-    initialFilters.q || initialFilters.action || initialFilters.entity
+    initialFilters.q ||
+      initialFilters.action ||
+      initialFilters.entity ||
+      initialFilters.user
   );
 
   const updateQuery = (updates: Record<string, string>) => {
@@ -117,6 +134,10 @@ export function AuditLogsView({
   const entityLabel = (value: string) =>
     ENTITY_OPTIONS.find((e) => e.value === value)?.label ?? value;
 
+  const selectedUserLabel = initialFilters.user
+    ? users.find((u) => u.id === initialFilters.user)?.label
+    : null;
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -132,7 +153,7 @@ export function AuditLogsView({
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tamper-evident database activity trail across all tables and users.
+            Complete user history: signups, sign-ins, email verification, password updates, and all data changes.
           </p>
         </div>
 
@@ -155,7 +176,7 @@ export function AuditLogsView({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {[
           { label: "Total Events", value: counts.total, icon: Activity, tone: "text-primary" },
-          { label: "Created", value: counts.inserts, icon: PlusCircle, tone: "text-income" },
+          { label: "Auth & Logins", value: counts.authEvents, icon: UserCheck, tone: "text-income" },
           { label: "Updated", value: counts.updates, icon: PencilLine, tone: "text-primary" },
           { label: "Deleted", value: counts.deletes, icon: Trash2, tone: "text-expense" },
         ].map(({ label, value, icon: Icon, tone }) => (
@@ -177,7 +198,7 @@ export function AuditLogsView({
       <Card className="p-3.5 sm:p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <form
-            className="relative sm:col-span-2 lg:col-span-6"
+            className="relative sm:col-span-2 lg:col-span-4"
             onSubmit={(e) => {
               e.preventDefault();
               updateQuery({ q: searchInput.trim() });
@@ -187,12 +208,27 @@ export function AuditLogsView({
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search summary or actor email..."
+              placeholder="Search summary or email..."
               className="pl-9"
             />
           </form>
 
           <div className="lg:col-span-3">
+            <Select
+              value={initialFilters.user}
+              onChange={(e) => updateQuery({ user: e.target.value })}
+              aria-label="Filter by user"
+            >
+              <option value="">All users</option>
+              {users.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="lg:col-span-2">
             <Select
               value={initialFilters.entity}
               onChange={(e) => updateQuery({ entity: e.target.value })}
@@ -214,6 +250,11 @@ export function AuditLogsView({
               aria-label="Filter by action"
             >
               <option value="">All actions</option>
+              <option value="SIGN_UP">Signed up</option>
+              <option value="SIGN_IN">Signed in</option>
+              <option value="EMAIL_CONFIRMED">Email verified</option>
+              <option value="PASSWORD_CHANGE">Password changed</option>
+              <option value="AUTH_UPDATE">Auth updated</option>
               <option value="INSERT">Created (INSERT)</option>
               <option value="UPDATE">Updated (UPDATE)</option>
               <option value="DELETE">Deleted (DELETE)</option>
@@ -222,10 +263,25 @@ export function AuditLogsView({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>
-            {totalMatching} {totalMatching === 1 ? "event" : "events"} matching
-            filters
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              {totalMatching} {totalMatching === 1 ? "event" : "events"} matching
+              filters
+            </span>
+            {selectedUserLabel && (
+              <Badge variant="primary" className="gap-1">
+                {selectedUserLabel}
+                <button
+                  type="button"
+                  onClick={() => updateQuery({ user: "" })}
+                  aria-label="Clear user filter"
+                  className="cursor-pointer hover:opacity-75"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </Badge>
+            )}
+          </div>
           {hasFilters && (
             <Button variant="ghost" size="sm" onClick={clearFilters}>
               <X className="h-3.5 w-3.5" />
@@ -243,7 +299,7 @@ export function AuditLogsView({
           description={
             hasFilters
               ? "Try clearing or adjusting your filters."
-              : "Every insert, update, and delete on transactions, accounts, budgets, categories, recurring rules, transfers, and profiles will appear here automatically."
+              : "Every signup, sign-in, email verification, password change, and data mutation appears here automatically."
           }
           action={
             hasFilters ? (
@@ -260,7 +316,7 @@ export function AuditLogsView({
               <thead>
                 <tr className="border-b border-border bg-muted/60 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
                   <th className="px-4 py-3.5 sm:px-5">Time</th>
-                  <th className="px-4 py-3.5 sm:px-5">Actor</th>
+                  <th className="px-4 py-3.5 sm:px-5">User / Actor</th>
                   <th className="px-4 py-3.5 sm:px-5">Action</th>
                   <th className="px-4 py-3.5 sm:px-5">Entity</th>
                   <th className="px-4 py-3.5 sm:px-5">Summary</th>
@@ -360,7 +416,7 @@ export function AuditLogsView({
                 </p>
               </div>
               <div>
-                <p className="font-semibold text-muted-foreground">Actor</p>
+                <p className="font-semibold text-muted-foreground">User / Actor</p>
                 <p className="mt-0.5 break-all font-medium text-foreground">
                   {selectedLog.actor_email || "System / Trigger"}
                 </p>

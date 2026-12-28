@@ -12,8 +12,8 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z
   .object({
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z.string().min(6, "Confirm your new password"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string().min(8, "Confirm your new password"),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match",
@@ -32,7 +32,7 @@ export const signupSchema = z.object({
         ctx.addIssue({ code: "custom", message: err });
       }
     }),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
   currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY", "CAD", "AUD"]).default("INR"),
 });
 

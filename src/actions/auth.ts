@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isSafeInternalRedirect, sessionNeedsMfa } from "@/lib/supabase/security";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -35,13 +36,10 @@ export async function signIn(formData: FormData): Promise<ActionResult> {
     return { success: false, error: error.message };
   }
 
-  const next = String(formData.get("next") || "/dashboard");
-  const safeNext =
-    next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
+  const safeNext = isSafeInternalRedirect(String(formData.get("next") || "/dashboard"));
 
   // Check if user has an enrolled authenticator factor requiring AAL2
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.nextLevel === "aal2" && aal?.currentLevel !== "aal2") {
+  if (await sessionNeedsMfa(supabase)) {
     redirect(`/mfa-verify?next=${encodeURIComponent(safeNext)}`);
   }
 
@@ -199,8 +197,7 @@ export async function resetPassword(formData: FormData): Promise<ActionResult> {
     return { success: false, error: error.message };
   }
 
-  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.nextLevel === "aal2" && aal?.currentLevel !== "aal2") {
+  if (await sessionNeedsMfa(supabase)) {
     redirect("/mfa-verify?next=/dashboard");
   }
 

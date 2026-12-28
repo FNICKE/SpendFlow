@@ -1,15 +1,30 @@
 import type { Metadata } from "next";
 import { requireSuperAdmin } from "@/lib/data";
 import type { AuditLog } from "@/lib/types";
-import { AuditLogsView } from "@/components/admin/audit-logs-view";
+import {
+  AuditLogsView,
+  type AuditUserOption,
+} from "@/components/admin/audit-logs-view";
 
 export const metadata: Metadata = {
   title: "Audit Logs",
 };
 
 const PAGE_SIZE = 25;
-const VALID_ACTIONS = new Set(["INSERT", "UPDATE", "DELETE"]);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const VALID_ACTIONS = new Set([
+  "INSERT",
+  "UPDATE",
+  "DELETE",
+  "SIGN_UP",
+  "SIGN_IN",
+  "EMAIL_CONFIRMED",
+  "PASSWORD_CHANGE",
+  "AUTH_UPDATE",
+]);
 const VALID_ENTITIES = new Set([
+  "auth_users",
   "profiles",
   "accounts",
   "categories",
@@ -26,6 +41,7 @@ export default async function AdminAuditLogsPage({
     q?: string;
     action?: string;
     entity?: string;
+    user?: string;
     page?: string;
   }>;
 }) {
@@ -33,6 +49,7 @@ export default async function AdminAuditLogsPage({
   const q = params.q?.trim() ?? "";
   const action = params.action && VALID_ACTIONS.has(params.action) ? params.action : "";
   const entity = params.entity && VALID_ENTITIES.has(params.entity) ? params.entity : "";
+  const userFilter = params.user && UUID_RE.test(params.user) ? params.user : "";
   const page = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
 
   const { supabase } = await requireSuperAdmin();
@@ -46,8 +63,12 @@ export default async function AdminAuditLogsPage({
 
   if (action) listQuery = listQuery.eq("action", action);
   if (entity) listQuery = listQuery.eq("entity_type", entity);
+  if (userFilter) {
+    listQuery = listQuery.or(
+      `target_user_id.eq.${userFilter},actor_id.eq.${userFilter}`
+    );
+  }
   if (q) {
-    // Strip characters with special meaning in PostgREST `.or()` filter syntax
     const safeQ = q.replace(/[,()*]/g, " ").trim();
     if (safeQ) {
       listQuery = listQuery.or(
@@ -56,14 +77,14 @@ export default async function AdminAuditLogsPage({
     }
   }
 
-  const [listRes, totalRes, insertRes, updateRes, deleteRes] =
+  const [listRes, totalRes, authRes, updateRes, deleteRes, profilesRes] =
     await Promise.all([
       listQuery.range(offset, offset + PAGE_SIZE - 1),
       supabase.from("audit_logs").select("id", { count: "exact", head: true }),
       supabase
         .from("audit_logs")
         .select("id", { count: "exact", head: true })
-        .eq("action", "INSERT"),
+        .in("action", ["SIGN_UP", "SIGN_IN", "EMAIL_CONFIRMED", "PASSWORD_CHANGE", "AUTH_UPDATE"]),
       supabase
         .from("audit_logs")
         .select("id", { count: "exact", head: true })
@@ -72,7 +93,16 @@ export default async function AdminAuditLogsPage({
         .from("audit_logs")
         .select("id", { count: "exact", head: true })
         .eq("action", "DELETE"),
+      supabase
+        .from("profiles")
+        .select("id, full_name, email")
+        .order("created_at", { ascending: false }),
     ]);
+
+  const users: AuditUserOption[] = (profilesRes.data ?? []).map((p) => ({
+    id: p.id,
+    label: p.full_name ? `${p.full_name} (${p.email ?? p.id.slice(0, 8)})` : (p.email ?? p.id),
+  }));
 
   return (
     <AuditLogsView
@@ -83,11 +113,12 @@ export default async function AdminAuditLogsPage({
       errorMessage={listRes.error?.message ?? null}
       counts={{
         total: totalRes.count ?? 0,
-        inserts: insertRes.count ?? 0,
+        authEvents: authRes.count ?? 0,
         updates: updateRes.count ?? 0,
         deletes: deleteRes.count ?? 0,
       }}
-      initialFilters={{ q, action, entity }}
+      users={users}
+      initialFilters={{ q, action, entity, user: userFilter }}
     />
   );
 }

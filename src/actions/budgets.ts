@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { format, parseISO, subMonths } from "date-fns";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid, requireAuthedSession } from "@/lib/supabase/security";
 import { budgetSchema } from "@/lib/validators/schemas";
 import type { ActionResult } from "@/lib/types";
 
@@ -20,11 +21,9 @@ export async function upsertBudget(input: {
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const monthDate = `${parsed.data.month}-01`;
 
@@ -48,12 +47,11 @@ export async function upsertBudget(input: {
 }
 
 export async function deleteBudget(id: string): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid budget ID." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("budgets")
@@ -81,10 +79,9 @@ export async function copyBudgetsFromPreviousMonth(
   const prevDate = format(subMonths(parseISO(targetDate), 1), "yyyy-MM-01");
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { data: prevBudgets, error: fetchError } = await supabase
     .from("budgets")

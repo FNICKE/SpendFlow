@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid, requireAuthedSession } from "@/lib/supabase/security";
 import { transferSchema } from "@/lib/validators/schemas";
 import type { ActionResult } from "@/lib/types";
 
@@ -21,10 +22,9 @@ export async function createTransfer(input: {
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase.from("transfers").insert({
     user_id: user.id,
@@ -43,11 +43,11 @@ export async function createTransfer(input: {
 }
 
 export async function deleteTransfer(id: string): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid transfer ID." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("transfers")

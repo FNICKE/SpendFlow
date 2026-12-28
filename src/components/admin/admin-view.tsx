@@ -342,17 +342,25 @@ export function AdminView({
                     <td className="whitespace-nowrap px-5 py-3.5 text-xs text-slate-500">
                       {formatDate(u.created_at)}
                     </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedUserId(u.id);
-                          setTab("transactions");
-                        }}
-                      >
-                        Inspect
-                      </Button>
+                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        <Link
+                          href={`/admin/audit-logs?user=${u.id}`}
+                          className="inline-flex h-8 items-center rounded-xl border border-border bg-card px-3 text-xs font-semibold text-foreground transition hover:bg-muted"
+                        >
+                          History
+                        </Link>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedUserId(u.id);
+                            setTab("transactions");
+                          }}
+                        >
+                          Inspect
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}

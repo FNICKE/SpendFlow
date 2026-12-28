@@ -73,7 +73,11 @@ export function getRecentMonthKeys(monthKey: string, count = 6): string[] {
 }
 
 export function escapeCsvCell(value: string | number | null | undefined): string {
-  const str = value == null ? "" : String(value);
+  let str = value == null ? "" : String(value);
+  // Prevent CSV / spreadsheet formula injection (Excel, Google Sheets, LibreOffice)
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

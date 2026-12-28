@@ -118,12 +118,21 @@ export interface TransferWithRelations extends Transfer {
   to_account: { id: string; name: string; type: AccountType } | null;
 }
 
-export type AuditAction = "INSERT" | "UPDATE" | "DELETE";
+export type AuditAction =
+  | "INSERT"
+  | "UPDATE"
+  | "DELETE"
+  | "SIGN_UP"
+  | "SIGN_IN"
+  | "EMAIL_CONFIRMED"
+  | "PASSWORD_CHANGE"
+  | "AUTH_UPDATE";
 
 export interface AuditLog {
   id: string;
   actor_id: string | null;
   actor_email: string | null;
+  target_user_id: string | null;
   action: AuditAction;
   entity_type: string;
   entity_id: string | null;

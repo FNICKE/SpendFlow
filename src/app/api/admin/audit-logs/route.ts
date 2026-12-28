@@ -1,8 +1,23 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import {
+  isUuid,
+  requireSuperAdminSession,
+  sanitizeSearchQuery,
+} from "@/lib/supabase/security";
 
-const VALID_ACTIONS = new Set(["INSERT", "UPDATE", "DELETE"]);
+const VALID_ACTIONS = new Set([
+  "INSERT",
+  "UPDATE",
+  "DELETE",
+  "SIGN_UP",
+  "SIGN_IN",
+  "EMAIL_CONFIRMED",
+  "PASSWORD_CHANGE",
+  "AUTH_UPDATE",
+]);
 const VALID_ENTITIES = new Set([
+  "auth_users",
   "profiles",
   "accounts",
   "categories",
@@ -14,30 +29,16 @@ const VALID_ENTITIES = new Set([
 
 export async function GET(request: Request) {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const auth = await requireSuperAdminSession(supabase);
 
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const { data: me } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (me?.role !== "super_admin") {
-    return NextResponse.json(
-      { error: "Forbidden: super admin access required" },
-      { status: 403 }
-    );
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
   const { searchParams } = new URL(request.url);
   const action = searchParams.get("action") ?? "";
   const entity = searchParams.get("entity") ?? "";
+  const userId = searchParams.get("user") ?? "";
   const q = searchParams.get("q")?.trim() ?? "";
   const limitParam = Number.parseInt(searchParams.get("limit") ?? "100", 10);
   const limit = Number.isFinite(limitParam)
@@ -56,11 +57,12 @@ export async function GET(request: Request) {
   if (VALID_ENTITIES.has(entity)) {
     query = query.eq("entity_type", entity);
   }
-  if (q) {
-    const safeQ = q.replace(/[,()*]/g, " ").trim();
-    if (safeQ) {
-      query = query.or(`summary.ilike.%${safeQ}%,actor_email.ilike.%${safeQ}%`);
-    }
+  if (userId && isUuid(userId)) {
+    query = query.or(`target_user_id.eq.${userId},actor_id.eq.${userId}`);
+  }
+  const safeQ = sanitizeSearchQuery(q);
+  if (safeQ) {
+    query = query.or(`summary.ilike.%${safeQ}%,actor_email.ilike.%${safeQ}%`);
   }
 
   const { data, count, error } = await query;

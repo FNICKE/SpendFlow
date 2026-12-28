@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { sessionNeedsMfa } from "@/lib/supabase/security";
 import type { Account, Category, Profile } from "./types";
 
 export async function getCurrentUserContext() {
@@ -10,6 +11,10 @@ export async function getCurrentUserContext() {
 
   if (!user) {
     redirect("/login");
+  }
+
+  if (await sessionNeedsMfa(supabase)) {
+    redirect("/mfa-verify");
   }
 
   const [profileRes, accountsRes, categoriesRes] = await Promise.all([

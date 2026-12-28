@@ -359,9 +359,9 @@ export function SignupForm() {
           <PasswordInput
             id="password"
             name="password"
-            minLength={6}
+            minLength={8}
             autoComplete="new-password"
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
           />
         </div>
 
@@ -513,9 +513,9 @@ export function ResetPasswordForm() {
           <PasswordInput
             id="new-password"
             name="password"
-            minLength={6}
+            minLength={8}
             autoComplete="new-password"
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
           />
         </div>
 
@@ -524,7 +524,7 @@ export function ResetPasswordForm() {
           <PasswordInput
             id="confirm-password"
             name="confirmPassword"
-            minLength={6}
+            minLength={8}
             autoComplete="new-password"
             placeholder="Re-enter your new password"
           />

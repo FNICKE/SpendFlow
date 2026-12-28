@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid, requireAuthedSession } from "@/lib/supabase/security";
 import { categorySchema } from "@/lib/validators/schemas";
 import type { ActionResult, TransactionType } from "@/lib/types";
 
@@ -20,11 +21,9 @@ export async function createCategory(input: {
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase.from("categories").insert({
     user_id: user.id,
@@ -60,6 +59,7 @@ export async function updateCategory(
     icon: string;
   }
 ): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid category ID." };
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) {
     return {
@@ -69,11 +69,9 @@ export async function updateCategory(
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("categories")
@@ -104,12 +102,11 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: string): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid category ID." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("categories")

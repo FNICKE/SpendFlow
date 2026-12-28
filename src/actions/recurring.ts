@@ -10,6 +10,7 @@ import {
   parseISO,
 } from "date-fns";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid, requireAuthedSession } from "@/lib/supabase/security";
 import { recurringSchema } from "@/lib/validators/schemas";
 import type { ActionResult, RecurringFrequency } from "@/lib/types";
 
@@ -59,10 +60,9 @@ export async function createRecurring(input: {
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase.from("recurring_transactions").insert({
     user_id: user.id,
@@ -95,6 +95,7 @@ export async function updateRecurring(
     is_active?: boolean;
   }
 ): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid recurring rule ID." };
   const parsed = recurringSchema.safeParse({
     ...input,
     category_id: input.category_id || null,
@@ -109,10 +110,9 @@ export async function updateRecurring(
   }
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("recurring_transactions")
@@ -139,11 +139,11 @@ export async function toggleRecurringActive(
   id: string,
   isActive: boolean
 ): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid recurring rule ID." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("recurring_transactions")
@@ -158,11 +158,11 @@ export async function toggleRecurringActive(
 }
 
 export async function deleteRecurring(id: string): Promise<ActionResult> {
+  if (!isUuid(id)) return { success: false, error: "Invalid recurring rule ID." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const { error } = await supabase
     .from("recurring_transactions")
@@ -185,10 +185,9 @@ export async function runDueRecurring(): Promise<
   ActionResult<{ createdCount: number }>
 > {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { success: false, error: "You must be signed in." };
+  const auth = await requireAuthedSession(supabase);
+  if (!auth.ok) return { success: false, error: auth.error };
+  const user = auth.user;
 
   const today = format(new Date(), "yyyy-MM-dd");
 
