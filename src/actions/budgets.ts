@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { format, parseISO, subMonths } from "date-fns";
 import { createClient } from "@/lib/supabase/server";
 import { budgetSchema } from "@/lib/validators/schemas";
 import type { ActionResult } from "@/lib/types";
@@ -67,4 +68,52 @@ export async function deleteBudget(id: string): Promise<ActionResult> {
   revalidatePath("/budgets");
   revalidatePath("/dashboard");
   return { success: true };
+}
+
+export async function copyBudgetsFromPreviousMonth(
+  targetMonthKey: string
+): Promise<ActionResult<{ copiedCount: number }>> {
+  if (!/^\d{4}-\d{2}$/.test(targetMonthKey)) {
+    return { success: false, error: "Invalid month format." };
+  }
+
+  const targetDate = `${targetMonthKey}-01`;
+  const prevDate = format(subMonths(parseISO(targetDate), 1), "yyyy-MM-01");
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: "You must be signed in." };
+
+  const { data: prevBudgets, error: fetchError } = await supabase
+    .from("budgets")
+    .select("category_id, amount_limit")
+    .eq("user_id", user.id)
+    .eq("month", prevDate);
+
+  if (fetchError) return { success: false, error: fetchError.message };
+  if (!prevBudgets || prevBudgets.length === 0) {
+    return {
+      success: false,
+      error: "No budgets found in the previous month to copy.",
+    };
+  }
+
+  const payload = prevBudgets.map((b) => ({
+    user_id: user.id,
+    category_id: b.category_id,
+    month: targetDate,
+    amount_limit: Number(b.amount_limit),
+  }));
+
+  const { error: upsertError } = await supabase
+    .from("budgets")
+    .upsert(payload, { onConflict: "user_id,category_id,month" });
+
+  if (upsertError) return { success: false, error: upsertError.message };
+
+  revalidatePath("/budgets");
+  revalidatePath("/dashboard");
+  return { success: true, data: { copiedCount: payload.length } };
 }

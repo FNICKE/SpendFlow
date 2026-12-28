@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { transactionSchema } from "@/lib/validators/schemas";
+import {
+  csvImportRowSchema,
+  transactionSchema,
+} from "@/lib/validators/schemas";
 import { ALLOWED_RECEIPT_TYPES, MAX_RECEIPT_SIZE_BYTES } from "@/lib/constants";
 import type { ActionResult } from "@/lib/types";
 
@@ -11,6 +14,7 @@ function revalidateAppViews() {
   revalidatePath("/transactions");
   revalidatePath("/budgets");
   revalidatePath("/accounts");
+  revalidatePath("/reports");
 }
 
 function sanitizeFilename(name: string): string {
@@ -270,4 +274,94 @@ export async function getReceiptSignedUrl(
   }
 
   return { success: true, data: { url: data.signedUrl } };
+}
+
+export interface CsvImportRowInput {
+  transaction_date: string;
+  type: "income" | "expense";
+  amount: number | string;
+  description?: string;
+  category_name?: string;
+}
+
+export async function bulkImportTransactions(
+  accountId: string,
+  rows: CsvImportRowInput[]
+): Promise<ActionResult<{ importedCount: number; skippedCount: number }>> {
+  if (!accountId || !/^[0-9a-f-]{36}$/i.test(accountId)) {
+    return { success: false, error: "Select a valid target account." };
+  }
+  if (!Array.isArray(rows) || rows.length === 0) {
+    return { success: false, error: "No rows to import." };
+  }
+  if (rows.length > 500) {
+    return {
+      success: false,
+      error: "Please import at most 500 rows at a time.",
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { success: false, error: "You must be signed in." };
+
+  const { data: userCategories } = await supabase
+    .from("categories")
+    .select("id, name, type")
+    .eq("user_id", user.id);
+
+  const catLookup = new Map<string, string>();
+  for (const c of userCategories ?? []) {
+    catLookup.set(`${c.type}:${c.name.trim().toLowerCase()}`, c.id);
+  }
+
+  const toInsert: {
+    user_id: string;
+    account_id: string;
+    category_id: string | null;
+    type: "income" | "expense";
+    amount: number;
+    transaction_date: string;
+    description: string | null;
+  }[] = [];
+
+  let skippedCount = 0;
+  for (const row of rows) {
+    const parsed = csvImportRowSchema.safeParse(row);
+    if (!parsed.success) {
+      skippedCount += 1;
+      continue;
+    }
+
+    const catKey = parsed.data.category_name
+      ? `${parsed.data.type}:${parsed.data.category_name.trim().toLowerCase()}`
+      : "";
+    toInsert.push({
+      user_id: user.id,
+      account_id: accountId,
+      category_id: catKey ? (catLookup.get(catKey) ?? null) : null,
+      type: parsed.data.type,
+      amount: parsed.data.amount,
+      transaction_date: parsed.data.transaction_date,
+      description: parsed.data.description || null,
+    });
+  }
+
+  if (toInsert.length === 0) {
+    return {
+      success: false,
+      error: "No valid rows matched the required CSV format.",
+    };
+  }
+
+  const { error } = await supabase.from("transactions").insert(toInsert);
+  if (error) return { success: false, error: error.message };
+
+  revalidateAppViews();
+  return {
+    success: true,
+    data: { importedCount: toInsert.length, skippedCount },
+  };
 }

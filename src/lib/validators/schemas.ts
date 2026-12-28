@@ -83,3 +83,53 @@ export const profileSchema = z.object({
   currency: z.enum(["INR", "USD", "EUR", "GBP", "JPY", "CAD", "AUD"]),
   month_start_day: z.coerce.number().int().min(1).max(28),
 });
+
+export const recurringSchema = z.object({
+  type: z.enum(["income", "expense"]),
+  amount: z.coerce
+    .number()
+    .finite("Enter a valid amount")
+    .positive("Amount must be greater than 0")
+    .max(999999999.99, "Amount is too large"),
+  account_id: z.string().uuid("Select an account"),
+  category_id: z.string().uuid("Select a category").nullable().optional(),
+  description: z.string().trim().min(1, "Description is required").max(160),
+  frequency: z.enum(["daily", "weekly", "monthly", "yearly"]),
+  next_run_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format"),
+  is_active: z.boolean().default(true),
+});
+
+export const transferSchema = z
+  .object({
+    from_account_id: z.string().uuid("Select source account"),
+    to_account_id: z.string().uuid("Select destination account"),
+    amount: z.coerce
+      .number()
+      .finite("Enter a valid amount")
+      .positive("Amount must be greater than 0")
+      .max(999999999.99, "Amount is too large"),
+    transfer_date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD date format"),
+    description: z.string().trim().max(240).optional(),
+  })
+  .refine((data) => data.from_account_id !== data.to_account_id, {
+    message: "Source and destination accounts must be different",
+    path: ["to_account_id"],
+  });
+
+export const csvImportRowSchema = z.object({
+  transaction_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be YYYY-MM-DD"),
+  type: z.enum(["income", "expense"]),
+  amount: z.coerce
+    .number()
+    .finite()
+    .positive("Amount must be greater than 0")
+    .max(999999999.99),
+  description: z.string().trim().max(240).optional(),
+  category_name: z.string().trim().max(60).optional(),
+});

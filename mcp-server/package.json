@@ -1,0 +1,21 @@
+{
+  "name": "spendflow-mcp-server",
+  "version": "1.0.0",
+  "description": "Model Context Protocol (MCP) server for SpendFlow Expense Tracker (Supabase + RLS).",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "spendflow-mcp": "./src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@supabase/supabase-js": "^2.49.0",
+    "zod": "^3.24.0"
+  }
+}

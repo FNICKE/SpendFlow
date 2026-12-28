@@ -79,6 +79,45 @@ export interface BudgetWithProgress extends Budget {
   percentage: number;
 }
 
+export type RecurringFrequency = "daily" | "weekly" | "monthly" | "yearly";
+
+export interface RecurringTransaction {
+  id: string;
+  user_id: string;
+  account_id: string;
+  category_id: string | null;
+  type: TransactionType;
+  amount: number;
+  description: string;
+  frequency: RecurringFrequency;
+  next_run_date: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RecurringWithRelations extends RecurringTransaction {
+  accounts: { id: string; name: string; type: AccountType } | null;
+  categories: { id: string; name: string; color: string; icon: string; type: TransactionType } | null;
+}
+
+export interface Transfer {
+  id: string;
+  user_id: string;
+  from_account_id: string;
+  to_account_id: string;
+  amount: number;
+  transfer_date: string;
+  description: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TransferWithRelations extends Transfer {
+  from_account: { id: string; name: string; type: AccountType } | null;
+  to_account: { id: string; name: string; type: AccountType } | null;
+}
+
 export interface ActionResult<T = void> {
   success: boolean;
   error?: string;

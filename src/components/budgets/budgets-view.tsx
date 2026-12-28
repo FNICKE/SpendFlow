@@ -2,8 +2,19 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Pencil, PiggyBank, Plus, Trash2 } from "lucide-react";
-import { deleteBudget, upsertBudget } from "@/actions/budgets";
+import {
+  AlertTriangle,
+  Copy,
+  Pencil,
+  PiggyBank,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import {
+  copyBudgetsFromPreviousMonth,
+  deleteBudget,
+  upsertBudget,
+} from "@/actions/budgets";
 import type { BudgetWithProgress, Category, CurrencyCode } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
 import {
@@ -84,6 +95,20 @@ export function BudgetsView({
     });
   };
 
+  const handleCopyLastMonth = () => {
+    startTransition(async () => {
+      const result = await copyBudgetsFromPreviousMonth(monthKey);
+      if (!result.success) {
+        toast.error(result.error ?? "Could not copy previous month budgets.");
+        return;
+      }
+      const count = result.data?.copiedCount ?? 0;
+      toast.success(
+        `Copied ${count} ${count === 1 ? "budget" : "budgets"} from last month.`
+      );
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -99,6 +124,14 @@ export function BudgetsView({
 
         <div className="flex flex-wrap items-center gap-2">
           <MonthSwitcher monthKey={monthKey} />
+          <Button
+            variant="outline"
+            loading={isPending}
+            onClick={handleCopyLastMonth}
+          >
+            <Copy className="h-4 w-4" />
+            Copy last month
+          </Button>
           <Button onClick={openCreate} disabled={expenseCategories.length === 0}>
             <Plus className="h-4 w-4" />
             Set budget

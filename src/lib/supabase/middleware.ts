@@ -5,8 +5,10 @@ import { isSupabaseConfigured } from "./env";
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/transactions",
+  "/recurring",
   "/budgets",
   "/accounts",
+  "/reports",
   "/categories",
   "/settings",
   "/admin",

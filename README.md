@@ -13,9 +13,11 @@ For complete architecture diagrams, workflows, database schema, API routes, and 
 - **Auto-Seeded Onboarding**: New users automatically receive a `profiles` row (`role: 'user'`), starter accounts (`Main Bank`, `Cash Wallet`), and 12 starter income/expense categories via PostgreSQL trigger.
 - **Role-Based Access Control (Super Admin)**: Strict per-user data isolation via Row Level Security (RLS) across all tables and storage. Users promoted to `super_admin` unlock `/admin` and `GET /api/admin/overview` for read-all visibility across every user's data.
 - **Dashboard Analytics**: Monthly KPIs (Income, Expenses, Net Balance, Savings Rate), 6-month Cashflow bar chart, Category Donut chart, Budget progress, and Recent Transactions.
-- **Transactions Ledger**: Add/edit/delete transactions with Server Actions + Zod validation, URL-driven search/filter/pagination, private receipt uploads (JPG/PNG/WebP/PDF), and CSV export.
-- **Monthly Budgets**: Per-category spending limits with 80% warning and 100% exceeded alerts.
-- **Accounts & Wallets**: Live balances calculated from opening balances plus recorded transactions.
+- **Transactions Ledger**: Add/edit/delete transactions with Server Actions + Zod validation, URL-driven search/filter/pagination, private receipt uploads (JPG/PNG/WebP/PDF), **CSV import** (bulk up to 500 rows with auto category linking), and CSV export.
+- **Recurring & Subscriptions** (`/recurring`): Schedule daily/weekly/monthly/yearly rent, salary, EMIs, SIPs, or subscriptions, pause/resume rules, and **Post due** entries in one click.
+- **Monthly Budgets**: Per-category spending limits with 80% warning, 100% exceeded alerts, and one-click **Copy last month**.
+- **Accounts & Transfers** (`/accounts`): Live balances across banks, wallets, cash, and credit cards, plus internal account-to-account transfers that don't distort income/expense charts.
+- **Reports & Insights** (`/reports`): 12-month Net Savings trend, Income vs. Expense comparison, Top Expense Categories, and **Print / Save PDF**.
 - **Categories**: Custom income/expense categories with color swatches and Lucide icons.
 - **Settings**: Update display name, default currency (`INR`, `USD`, `EUR`, `GBP`, `JPY`, `CAD`, `AUD`), budget cycle day, password, 2FA, and download full CSV backup.
 

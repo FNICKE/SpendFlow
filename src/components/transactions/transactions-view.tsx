@@ -13,6 +13,7 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import {
@@ -36,6 +37,7 @@ import {
 } from "@/components/ui/primitives";
 import { CategoryIcon } from "@/components/category-icon";
 import { TransactionModal } from "@/components/transactions/transaction-modal";
+import { CsvImportModal } from "@/components/transactions/csv-import-modal";
 
 export function TransactionsView({
   transactions,
@@ -69,6 +71,7 @@ export function TransactionsView({
 
   const [searchInput, setSearchInput] = useState(initialFilters.q);
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editingTx, setEditingTx] = useState<TransactionWithRelations | null>(
     null
   );
@@ -148,7 +151,11 @@ export function TransactionsView({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <Upload className="h-4 w-4" />
+            Import CSV
+          </Button>
           <a
             href={exportUrl}
             className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
@@ -429,6 +436,12 @@ export function TransactionsView({
         categories={categories}
         currency={currency}
         transaction={editingTx}
+      />
+
+      <CsvImportModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        accounts={accounts}
       />
     </div>
   );
