@@ -151,7 +151,7 @@ export function RecurringView({
 
       {/* Summary strip */}
       {rules.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Card className="p-5">
             <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
               Active Rules
@@ -205,7 +205,7 @@ export function RecurringView({
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {rules.map((rule) => {
             const isDue = rule.is_active && rule.next_run_date <= todayStr;
             return (

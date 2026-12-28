@@ -197,7 +197,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -208,17 +208,17 @@ export function Modal({
       />
       <div
         className={cn(
-          "relative z-10 w-full rounded-2xl border border-border bg-card shadow-2xl max-h-[90vh] flex flex-col",
+          "relative z-10 w-full rounded-2xl border border-border bg-card shadow-2xl max-h-[90dvh] flex flex-col",
           maxWidth
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
-          <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
+        <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground">
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-sm text-muted-foreground">
+              <p className="mt-0.5 text-xs sm:text-sm text-muted-foreground">
                 {description}
               </p>
             )}
@@ -232,7 +232,7 @@ export function Modal({
             <X className="h-4 w-4" />
           </Button>
         </div>
-        <div className="overflow-y-auto px-6 py-5">{children}</div>
+        <div className="overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">{children}</div>
       </div>
     </div>
   );
@@ -251,7 +251,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong bg-muted/50 px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong bg-muted/50 px-4 py-10 text-center sm:px-6 sm:py-12">
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary-soft-fg">
         {icon}
       </div>

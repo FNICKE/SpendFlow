@@ -118,6 +118,21 @@ export interface TransferWithRelations extends Transfer {
   to_account: { id: string; name: string; type: AccountType } | null;
 }
 
+export type AuditAction = "INSERT" | "UPDATE" | "DELETE";
+
+export interface AuditLog {
+  id: string;
+  actor_id: string | null;
+  actor_email: string | null;
+  action: AuditAction;
+  entity_type: string;
+  entity_id: string | null;
+  summary: string;
+  old_data: Record<string, unknown> | null;
+  new_data: Record<string, unknown> | null;
+  created_at: string;
+}
+
 export interface ActionResult<T = void> {
   success: boolean;
   error?: string;

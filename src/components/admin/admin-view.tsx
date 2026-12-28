@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import {
+  Activity,
   ArrowDownRight,
   ArrowLeftRight,
   ArrowUpRight,
@@ -179,17 +181,26 @@ export function AdminView({
           </p>
         </div>
 
-        <a
-          href="/api/transactions/export?scope=all"
-          className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
-        >
-          <Download className="h-4 w-4" />
-          Export all CSV
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/audit-logs"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
+          >
+            <Activity className="h-4 w-4 text-primary" />
+            Audit Logs
+          </Link>
+          <a
+            href="/api/transactions/export?scope=all"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
+          >
+            <Download className="h-4 w-4" />
+            Export all CSV
+          </a>
+        </div>
       </div>
 
       {/* KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
         {[
           { label: "Users", value: users.length, icon: Users },
           { label: "Accounts", value: accounts.length, icon: CreditCard },
@@ -217,7 +228,7 @@ export function AdminView({
               </span>
               <Icon className="h-4 w-4 text-primary" />
             </div>
-            <p className="mt-2 truncate text-lg font-bold text-slate-900 dark:text-white tabular-nums">
+            <p className="mt-2 truncate text-base font-bold text-slate-900 dark:text-white tabular-nums sm:text-lg">
               {value}
             </p>
           </Card>
@@ -389,7 +400,7 @@ export function AdminView({
                         <p className="text-xs font-medium text-slate-900 dark:text-white">
                           {tx.ownerName}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[0.6875rem] text-slate-500">
                           {tx.ownerEmail}
                         </p>
                       </td>
@@ -402,7 +413,7 @@ export function AdminView({
                             <button
                               type="button"
                               onClick={() => handleOpenReceipt(tx.receipt_path!)}
-                              className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-1.5 py-0.5 text-[11px] font-semibold text-primary-soft-fg hover:opacity-85 cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-1.5 py-0.5 text-[0.6875rem] font-semibold text-primary-soft-fg hover:opacity-85 cursor-pointer"
                             >
                               <Paperclip className="h-3 w-3" />
                               Receipt

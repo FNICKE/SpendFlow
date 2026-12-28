@@ -92,7 +92,7 @@ export function ThemeToggle({
         <span
           className={cn(
             "inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform",
-            isDark ? "translate-x-[18px]" : "translate-x-[3px]"
+            isDark ? "translate-x-[1.125rem]" : "translate-x-[0.1875rem]"
           )}
         />
       </span>

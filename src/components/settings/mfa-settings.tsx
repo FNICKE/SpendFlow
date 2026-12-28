@@ -305,7 +305,7 @@ export function MfaSettings({
                       )
                     }
                     placeholder="000000"
-                    className="max-w-[180px] text-center font-mono text-base font-semibold tracking-[0.25em]"
+                    className="max-w-[11.25rem] text-center font-mono text-base font-semibold tracking-[0.25em]"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2">

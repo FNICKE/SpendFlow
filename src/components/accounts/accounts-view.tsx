@@ -202,10 +202,10 @@ export function AccountsView({
       {accounts.length > 0 && (
         <div className="editorial-hero relative overflow-hidden rounded-2xl p-6">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#c0d5ff]">
+          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-[#c0d5ff]">
             Total Balance Across All Accounts
           </p>
-          <p className="mt-2 text-3xl font-extrabold tracking-tight tabular-nums">
+          <p className="mt-2 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-3xl">
             {formatCurrency(totalNetWorth, currency)}
           </p>
           <p className="mt-1.5 text-xs text-[#d5e2ff]/90">
@@ -227,7 +227,7 @@ export function AccountsView({
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {accounts.map((acc) => {
             const Icon = ACCOUNT_ICON[acc.type] ?? Wallet;
             const typeLabel =

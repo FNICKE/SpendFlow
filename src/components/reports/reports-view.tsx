@@ -60,7 +60,7 @@ export function ReportsView({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Reports &amp; Insights
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -79,15 +79,15 @@ export function ReportsView({
       </div>
 
       {/* KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="editorial-hero rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#c0d5ff]">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="editorial-hero min-w-0 rounded-2xl p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-[#c0d5ff]">
               Net Savings (12 Mo)
             </span>
-            <Wallet className="h-4 w-4 text-white" />
+            <Wallet className="h-4 w-4 shrink-0 text-white" />
           </div>
-          <p className="mt-3 text-2xl font-extrabold tabular-nums">
+          <p className="mt-3 break-words text-xl font-extrabold tabular-nums sm:text-2xl">
             {formatCurrency(totals.savings, currency)}
           </p>
           <p className="mt-1 text-xs text-[#d5e2ff]">
@@ -95,37 +95,37 @@ export function ReportsView({
           </p>
         </div>
 
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <Card className="min-w-0 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               12-Mo Income
             </span>
-            <TrendingUp className="h-4 w-4 text-income" />
+            <TrendingUp className="h-4 w-4 shrink-0 text-income" />
           </div>
-          <p className="mt-3 text-2xl font-extrabold text-foreground tabular-nums">
+          <p className="mt-3 break-words text-xl font-extrabold text-foreground tabular-nums sm:text-2xl">
             {formatCurrency(totals.income, currency)}
           </p>
         </Card>
 
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <Card className="min-w-0 p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               12-Mo Expenses
             </span>
-            <TrendingDown className="h-4 w-4 text-expense" />
+            <TrendingDown className="h-4 w-4 shrink-0 text-expense" />
           </div>
-          <p className="mt-3 text-2xl font-extrabold text-foreground tabular-nums">
+          <p className="mt-3 break-words text-xl font-extrabold text-foreground tabular-nums sm:text-2xl">
             {formatCurrency(totals.expense, currency)}
           </p>
         </Card>
 
-        <Card className="p-5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <Card className="min-w-0 p-5">
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
             Avg Monthly Spend
           </span>
           <p
             className={cn(
-              "mt-3 text-2xl font-extrabold text-foreground tabular-nums"
+              "mt-3 break-words text-xl font-extrabold text-foreground tabular-nums sm:text-2xl"
             )}
           >
             {formatCurrency(totals.avgMonthlyExpense, currency)}
@@ -137,7 +137,7 @@ export function ReportsView({
       </div>
 
       {/* Net savings trend */}
-      <Card className="p-6">
+      <Card className="min-w-0 p-4 sm:p-6">
         <div className="mb-4">
           <h2 className="text-base font-bold tracking-tight text-foreground">
             Monthly Net Savings Trend
@@ -146,7 +146,7 @@ export function ReportsView({
             Income minus expenses for each of the last 12 months
           </p>
         </div>
-        <div className="h-[280px] w-full">
+        <div className="h-[14rem] w-full sm:h-[17.5rem]">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={monthlyPoints}
@@ -188,14 +188,14 @@ export function ReportsView({
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        <Card className="p-6 lg:col-span-7">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Card className="min-w-0 p-4 sm:p-6 lg:col-span-7">
           <div className="mb-4">
             <h2 className="text-base font-bold tracking-tight text-foreground">
               Income vs. Expenses (12 Months)
             </h2>
           </div>
-          <div className="h-[280px] w-full">
+          <div className="h-[14rem] w-full sm:h-[17.5rem]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={monthlyPoints}
@@ -246,7 +246,7 @@ export function ReportsView({
           </div>
         </Card>
 
-        <Card className="p-6 lg:col-span-5">
+        <Card className="min-w-0 p-4 sm:p-6 lg:col-span-5">
           <div className="mb-4">
             <h2 className="text-base font-bold tracking-tight text-foreground">
               Top Expense Categories
@@ -255,7 +255,7 @@ export function ReportsView({
           </div>
 
           {topCategories.length === 0 ? (
-            <div className="flex h-[240px] items-center justify-center text-sm text-muted-foreground">
+            <div className="flex h-[15rem] items-center justify-center text-sm text-muted-foreground">
               No expense data yet.
             </div>
           ) : (

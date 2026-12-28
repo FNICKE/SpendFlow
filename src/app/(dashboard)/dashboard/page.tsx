@@ -197,7 +197,7 @@ export default async function DashboardPage({
       {/* Page header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             Dashboard
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -209,36 +209,36 @@ export default async function DashboardPage({
       </div>
 
       {/* KPI cards: Hero Total Account Balance + 3 monthly cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-12">
-        <div className="editorial-hero relative overflow-hidden rounded-2xl p-6 xl:col-span-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12">
+        <div className="editorial-hero relative min-w-0 overflow-hidden rounded-2xl p-5 sm:p-6 xl:col-span-4">
           <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#c0d5ff]">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-[#c0d5ff]">
               Total Account Balance
             </p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
               <Wallet className="h-4.5 w-4.5" />
             </span>
           </div>
-          <p className="mt-3 text-3xl font-extrabold tracking-tight tabular-nums">
+          <p className="mt-3 break-words text-2xl font-extrabold tracking-tight tabular-nums sm:text-[1.875rem]">
             {formatCurrency(totalAccountBalance, currency)}
           </p>
-          <span className="mt-3 inline-flex items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums">
+          <span className="mt-3 inline-flex max-w-full flex-wrap items-center rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums">
             {label} net: {netBalance >= 0 ? "+" : ""}
             {formatCurrency(netBalance, currency)}
           </span>
         </div>
 
-        <Card className="p-5 xl:col-span-3">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <Card className="min-w-0 p-5 xl:col-span-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               Total Income
             </p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-income-soft text-income">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-income-soft text-income">
               <ArrowUpRight className="h-4.5 w-4.5" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 break-words text-xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-2xl">
             {formatCurrency(totalIncome, currency)}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -246,16 +246,16 @@ export default async function DashboardPage({
           </p>
         </Card>
 
-        <Card className="p-5 xl:col-span-3">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <Card className="min-w-0 p-5 xl:col-span-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               Total Expenses
             </p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-expense-soft text-expense">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-expense-soft text-expense">
               <ArrowDownRight className="h-4.5 w-4.5" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 break-words text-xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-2xl">
             {formatCurrency(totalExpense, currency)}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -264,16 +264,16 @@ export default async function DashboardPage({
           </p>
         </Card>
 
-        <Card className="p-5 xl:col-span-2">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+        <Card className="min-w-0 p-5 xl:col-span-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               Savings
             </p>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-warning-soft text-warning">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-warning-soft text-warning">
               <Percent className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 text-xl font-extrabold tracking-tight text-foreground tabular-nums sm:text-2xl">
             {savingsRate.toFixed(1)}%
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -318,7 +318,7 @@ export default async function DashboardPage({
             }
           />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {accountBalances.map((acc) => {
               const Icon = ACCOUNT_ICON[acc.type] ?? Wallet;
               const typeLabel =
@@ -328,7 +328,7 @@ export default async function DashboardPage({
                 <Link
                   key={acc.id}
                   href="/accounts"
-                  className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3.5 transition hover:border-border-strong hover:bg-muted"
+                  className="group flex min-w-0 flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-muted/40 p-3.5 transition hover:border-border-strong hover:bg-muted"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg">
@@ -338,7 +338,7 @@ export default async function DashboardPage({
                       <p className="truncate text-sm font-semibold text-foreground">
                         {acc.name}
                       </p>
-                      <p className="truncate text-[11px] text-muted-foreground">
+                      <p className="truncate text-[0.6875rem] text-muted-foreground">
                         {typeLabel}
                       </p>
                     </div>
@@ -361,9 +361,9 @@ export default async function DashboardPage({
       </Card>
 
       {/* Charts row */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <Card className="p-6 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Card className="min-w-0 p-4 sm:p-6 lg:col-span-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold tracking-tight text-foreground">
                 Cashflow Trend
@@ -386,7 +386,7 @@ export default async function DashboardPage({
           <CashflowChart data={cashflowData} currency={currency} />
         </Card>
 
-        <Card className="p-6 lg:col-span-5">
+        <Card className="min-w-0 p-4 sm:p-6 lg:col-span-5">
           <div className="mb-4">
             <h2 className="text-base font-bold tracking-tight text-foreground">
               Spending by Category
@@ -400,8 +400,8 @@ export default async function DashboardPage({
       </div>
 
       {/* Bottom row: Recent transactions & Budgets */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <Card className="p-6 lg:col-span-7">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <Card className="min-w-0 p-4 sm:p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-bold tracking-tight text-foreground">
               Recent Transactions
@@ -466,7 +466,7 @@ export default async function DashboardPage({
           )}
         </Card>
 
-        <Card className="p-6 lg:col-span-5">
+        <Card className="min-w-0 p-4 sm:p-6 lg:col-span-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-bold tracking-tight text-foreground">
               Monthly Budgets

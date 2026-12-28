@@ -72,38 +72,38 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 border-b border-border bg-sidebar/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 font-extrabold text-foreground">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:px-6">
+          <Link href="/" className="flex items-center gap-2 font-extrabold text-foreground min-w-0">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
               <Wallet className="h-5 w-5" />
             </span>
-            <span className="text-lg tracking-tight">SpendFlow</span>
+            <span className="truncate text-base sm:text-lg tracking-tight">SpendFlow</span>
           </Link>
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <ThemeToggle compact />
             <Link
               href="/login"
-              className="rounded-xl px-3.5 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
+              className="rounded-xl px-2.5 py-2 text-xs sm:px-3.5 sm:text-sm font-semibold text-foreground transition hover:bg-muted whitespace-nowrap"
             >
               Sign in
             </Link>
             <Link
               href="/signup"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary-hover"
+              className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 text-xs sm:gap-1.5 sm:px-4 sm:text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary-hover whitespace-nowrap"
             >
               Get started
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="hidden h-4 w-4 sm:inline" />
             </Link>
           </div>
         </div>
       </header>
 
       <main>
-        <section className="mx-auto max-w-6xl px-4 pb-16 pt-20 text-center sm:px-6 sm:pt-28">
+        <section className="mx-auto max-w-6xl px-4 pb-12 pt-14 text-center sm:px-6 sm:pb-16 sm:pt-24">
           <span className="inline-flex items-center rounded-full bg-primary-soft px-3.5 py-1 text-xs font-semibold text-primary-soft-fg">
             Personal Wealth &amp; Expense Tracking
           </span>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight text-foreground sm:text-6xl leading-[1.08]">
+          <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-6xl leading-[1.08]">
             Master every rupee you earn, spend, and save.
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">

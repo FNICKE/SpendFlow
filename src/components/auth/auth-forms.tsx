@@ -98,7 +98,7 @@ function OAuthButtons({ nextPath }: { nextPath?: string }) {
         <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 min-[22.5rem]:grid-cols-2 gap-3">
         <Button
           type="button"
           variant="outline"
@@ -188,7 +188,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   };
 
   return (
-    <Card className="p-8">
+    <Card className="p-5 sm:p-8">
       <div className="mb-6">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Welcome back
@@ -309,7 +309,7 @@ export function SignupForm() {
   }
 
   return (
-    <Card className="p-8">
+    <Card className="p-5 sm:p-8">
       <div className="mb-6">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Create your account
@@ -439,7 +439,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <Card className="p-8">
+    <Card className="p-5 sm:p-8">
       <div className="mb-6">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Forgot password?
@@ -497,7 +497,7 @@ export function ResetPasswordForm() {
   };
 
   return (
-    <Card className="p-8">
+    <Card className="p-5 sm:p-8">
       <div className="mb-6">
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Set a new password

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Activity,
   ArrowLeftRight,
   BarChart3,
   CreditCard,
@@ -69,13 +70,17 @@ export function AppShell({
     ? [
         ...NAV_ITEMS,
         { href: "/admin", label: "Super Admin", icon: ShieldCheck },
+        { href: "/admin/audit-logs", label: "Audit Logs", icon: Activity },
       ]
     : NAV_ITEMS;
 
   const renderNavLinks = (onNavigate?: () => void) => (
     <nav className="space-y-1">
       {navItems.map(({ href, label, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
+        const active =
+          href === "/admin"
+            ? pathname === "/admin"
+            : pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link
             key={href}
@@ -108,7 +113,7 @@ export function AppShell({
             <span className="block text-base font-extrabold tracking-tight text-foreground leading-none">
               SpendFlow
             </span>
-            <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <span className="mt-0.5 block text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               Personal Finance
             </span>
           </div>
@@ -162,7 +167,7 @@ export function AppShell({
             className="fixed inset-0 bg-[#171717]/45 backdrop-blur-xs"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative z-10 flex h-full w-72 flex-col border-r border-border bg-sidebar shadow-2xl">
+          <aside className="relative z-10 flex h-full w-[min(18rem,85vw)] flex-col border-r border-border bg-sidebar shadow-2xl">
             <div className="flex h-16 items-center justify-between border-b border-border px-5">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -215,8 +220,8 @@ export function AppShell({
       {/* Main Content */}
       <div className="lg:pl-64">
         {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-sidebar/90 px-4 backdrop-blur-md lg:hidden">
-          <div className="flex items-center gap-2.5">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-2 border-b border-border bg-sidebar/90 px-3 backdrop-blur-md sm:px-4 lg:hidden">
+          <div className="flex items-center gap-2 min-w-0">
             <Button
               variant="ghost"
               size="icon"
@@ -225,20 +230,20 @@ export function AppShell({
             >
               <Menu className="h-5 w-5" />
             </Button>
-            <span className="text-base font-extrabold tracking-tight text-foreground">
+            <span className="truncate text-base font-extrabold tracking-tight text-foreground">
               SpendFlow
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <ThemeToggle compact />
             <Button size="sm" onClick={() => setAddModalOpen(true)}>
               <Plus className="h-4 w-4" />
-              Add
+              <span className="hidden min-[22.5rem]:inline">Add</span>
             </Button>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

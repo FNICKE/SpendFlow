@@ -186,7 +186,7 @@ export function CsvImportModal({
               <FileSpreadsheet className="h-4 w-4" />
               Ready to import {parsedRows.length} rows
             </div>
-            <p className="mt-1 text-[11px] opacity-80">
+            <p className="mt-1 text-[0.6875rem] opacity-80">
               Categories matching your existing names are linked automatically.
             </p>
           </div>

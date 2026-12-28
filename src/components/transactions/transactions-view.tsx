@@ -176,10 +176,10 @@ export function TransactionsView({
       </div>
 
       {/* Filters bar */}
-      <Card className="p-4">
-        <div className="grid gap-3 md:grid-cols-6">
+      <Card className="p-3.5 sm:p-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <form
-            className="relative md:col-span-2"
+            className="relative sm:col-span-2 lg:col-span-2"
             onSubmit={(e) => {
               e.preventDefault();
               updateQuery({ q: searchInput.trim() });
@@ -323,7 +323,7 @@ export function TransactionsView({
                             type="button"
                             onClick={() => handleOpenReceipt(tx.receipt_path!)}
                             title="View receipt"
-                            className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-1.5 py-0.5 text-[11px] font-semibold text-primary-soft-fg hover:opacity-85 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-1.5 py-0.5 text-[0.6875rem] font-semibold text-primary-soft-fg hover:opacity-85 cursor-pointer"
                           >
                             <Paperclip className="h-3 w-3" />
                             Receipt
@@ -397,7 +397,7 @@ export function TransactionsView({
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 dark:border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 sm:px-5 dark:border-slate-800">
               <p className="text-xs text-slate-500">
                 Page {page} of {totalPages}
               </p>

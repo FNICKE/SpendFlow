@@ -44,7 +44,7 @@ export function CashflowChart({
   currency: CurrencyCode;
 }) {
   return (
-    <div className="h-[290px] w-full">
+    <div className="h-[15rem] w-full sm:h-[18.125rem]">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 10, right: 10, left: -8, bottom: 0 }}>
           <CartesianGrid
@@ -102,15 +102,15 @@ export function CategoryPieChart({
 
   if (data.length === 0 || total <= 0) {
     return (
-      <div className="flex h-[290px] items-center justify-center text-sm text-muted-foreground">
+      <div className="flex h-[15rem] items-center justify-center text-sm text-muted-foreground sm:h-[18.125rem]">
         No expenses recorded for this month yet.
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <div className="relative h-[230px] w-full sm:w-[215px] shrink-0">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center lg:flex-col xl:flex-row">
+      <div className="relative mx-auto h-[13rem] w-[13rem] shrink-0 sm:mx-0 sm:h-[13.5rem] sm:w-[13.5rem]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -134,7 +134,7 @@ export function CategoryPieChart({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          <span className="text-[0.625rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             Spent
           </span>
           <span className="mt-0.5 text-sm font-extrabold text-foreground tabular-nums">
@@ -143,7 +143,7 @@ export function CategoryPieChart({
         </div>
       </div>
 
-      <div className="flex-1 space-y-2.5 max-h-[230px] overflow-y-auto pr-1">
+      <div className="w-full flex-1 space-y-2.5 max-h-[14.5rem] overflow-y-auto pr-1">
         {data.map((item) => {
           const pct = ((item.value / total) * 100).toFixed(1);
           return (

@@ -30,7 +30,7 @@ export function MonthSwitcher({ monthKey }: { monthKey: string }) {
       >
         <ChevronLeft className="h-4 w-4" />
       </Button>
-      <span className="min-w-[136px] text-center text-sm font-semibold text-foreground">
+      <span className="min-w-[7.75rem] text-center text-xs font-semibold text-foreground sm:min-w-[8.75rem] sm:text-sm">
         {label}
       </span>
       <Button
