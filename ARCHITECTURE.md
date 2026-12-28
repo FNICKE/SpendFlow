@@ -78,7 +78,6 @@ flowchart LR
 | :--- | :--- | :--- |
 | `GET /api/auth/callback` | Public callback | Exchanges OAuth `code` or verifies email `token_hash` + `type`; routes `/reset-password` directly or enforces `/mfa-verify` if `aal2` required |
 | `GET /api/transactions/export` | `401` if unauthenticated | Streams CSV of caller's filtered transactions. `?scope=all` returns `403` unless caller is `super_admin` |
-| `GET /api/admin/overview` | `401` unauth / `403` non-admin | Returns JSON summary (`counts`, `profiles`, `accounts`, `transactions`, `budgets`) for `super_admin` only |
 
 ---
 
