@@ -72,7 +72,6 @@ flowchart LR
 | `/accounts` | Auth (`aal2` if 2FA) | Manage wallets, banks, credit cards, and live calculated balances |
 | `/categories` | Auth (`aal2` if 2FA) | Custom income/expense categories with colors & Lucide icons |
 | `/settings` | Auth (`aal2` if 2FA) | Profile, currency, budget cycle day, Change Password, TOTP 2FA setup, full CSV backup |
-| `/admin` | `super_admin` only | Platform KPIs, searchable Users directory (Inspect per user), all Transactions/Accounts/Budgets, Export all CSV |
 
 ### Route Handlers (APIs)
 | Endpoint | Auth Requirement | Behavior |
