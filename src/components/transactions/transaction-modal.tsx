@@ -249,7 +249,7 @@ function TransactionModalForm({
 
           <label
             htmlFor="tx-receipt"
-            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-4 text-center transition hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-slate-700 dark:bg-slate-950/60 dark:hover:border-indigo-500/60"
+            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-muted/50 px-4 py-4 text-center transition hover:border-primary hover:bg-primary-soft/50"
           >
             <UploadCloud className="mb-1.5 h-5 w-5 text-slate-400" />
             <span className="text-xs font-medium text-slate-700 dark:text-slate-300">

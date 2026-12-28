@@ -20,23 +20,23 @@ export function MonthSwitcher({ monthKey }: { monthKey: string }) {
   };
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="editorial-card inline-flex items-center gap-1 rounded-full p-1">
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8"
+        className="h-8 w-8 rounded-full"
         onClick={() => navigate(subMonths(current, 1))}
         aria-label="Previous month"
       >
         <ChevronLeft className="h-4 w-4" />
       </Button>
-      <span className="min-w-[132px] text-center text-sm font-semibold text-slate-900 dark:text-slate-100">
+      <span className="min-w-[136px] text-center text-sm font-semibold text-foreground">
         {label}
       </span>
       <Button
         variant="ghost"
         size="icon"
-        className="h-8 w-8"
+        className="h-8 w-8 rounded-full"
         onClick={() => navigate(addMonths(current, 1))}
         aria-label="Next month"
       >

@@ -17,22 +17,22 @@ export interface ButtonProps
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm focus-visible:ring-indigo-500",
+    "bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm focus-visible:ring-primary",
   secondary:
-    "bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700",
+    "bg-muted text-foreground hover:bg-border",
   outline:
-    "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800",
+    "border border-border bg-card text-foreground hover:bg-muted",
   ghost:
-    "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white",
+    "text-muted-foreground hover:bg-muted hover:text-foreground",
   danger:
-    "bg-rose-600 text-white hover:bg-rose-700 shadow-sm focus-visible:ring-rose-500",
+    "bg-expense text-white hover:opacity-90 shadow-sm focus-visible:ring-expense",
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-xs rounded-lg gap-1.5",
-  md: "h-10 px-4 text-sm rounded-lg gap-2",
-  lg: "h-11 px-5 text-sm rounded-xl gap-2",
-  icon: "h-9 w-9 rounded-lg p-0 justify-center",
+  sm: "h-8 px-3 text-xs rounded-xl gap-1.5",
+  md: "h-10 px-4 text-sm rounded-xl gap-2",
+  lg: "h-11 px-5 text-sm rounded-2xl gap-2",
+  icon: "h-9 w-9 rounded-xl p-0 justify-center",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -55,7 +55,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         disabled={disabled || loading}
         className={cn(
-          "inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer whitespace-nowrap",
+          "inline-flex items-center justify-center font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 cursor-pointer whitespace-nowrap",
           BUTTON_VARIANTS[variant],
           BUTTON_SIZES[size],
           className
@@ -78,7 +78,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900",
+        "editorial-card rounded-[22px] text-card-foreground",
         className
       )}
       {...props}
@@ -94,7 +94,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500",
+      "h-10 w-full rounded-xl border border-border bg-card px-3.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 transition-colors",
       className
     )}
     {...props}
@@ -110,7 +110,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100",
+      "h-10 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 transition-colors",
       className
     )}
     {...props}
@@ -128,7 +128,7 @@ export function Label({
   return (
     <label
       className={cn(
-        "block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5",
+        "block text-xs font-semibold text-foreground/80 mb-1.5",
         className
       )}
       {...props}
@@ -145,21 +145,16 @@ export function Badge({
   variant?: "neutral" | "income" | "expense" | "warning" | "primary";
 }) {
   const styles = {
-    neutral:
-      "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
-    income:
-      "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-400",
-    expense:
-      "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20 dark:bg-rose-500/10 dark:text-rose-400",
-    warning:
-      "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-400",
-    primary:
-      "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-500/10 dark:text-indigo-400",
+    neutral: "bg-muted text-muted-foreground",
+    income: "bg-income-soft text-income",
+    expense: "bg-expense-soft text-expense",
+    warning: "bg-warning-soft text-warning",
+    primary: "bg-primary-soft text-primary-soft-fg",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
         styles[variant],
         className
       )}
@@ -208,22 +203,22 @@ export function Modal({
       aria-label={title}
     >
       <div
-        className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+        className="fixed inset-0 bg-[#0c1210]/55 backdrop-blur-xs"
         onClick={onClose}
       />
       <div
         className={cn(
-          "relative z-10 w-full rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900 max-h-[90vh] flex flex-col",
+          "relative z-10 w-full rounded-[24px] border border-border bg-card shadow-2xl max-h-[90vh] flex flex-col",
           maxWidth
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4 dark:border-slate-800">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+            <h2 className="text-lg font-bold tracking-tight text-foreground">
               {title}
             </h2>
             {description && (
-              <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-0.5 text-sm text-muted-foreground">
                 {description}
               </p>
             )}
@@ -256,14 +251,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-6 py-12 text-center dark:border-slate-800 dark:bg-slate-900/40">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
+    <div className="flex flex-col items-center justify-center rounded-[22px] border border-dashed border-border-strong bg-muted/50 px-6 py-12 text-center">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary-soft-fg">
         {icon}
       </div>
-      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-        {title}
-      </h3>
-      <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+      <h3 className="text-sm font-bold text-foreground">{title}</h3>
+      <p className="mt-1 max-w-sm text-sm text-muted-foreground">
         {description}
       </p>
       {action && <div className="mt-4">{action}</div>}

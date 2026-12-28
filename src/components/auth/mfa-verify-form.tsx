@@ -74,7 +74,7 @@ export function MfaVerifyForm({ nextPath }: { nextPath: string }) {
   return (
     <Card className="p-8">
       <div className="mb-6 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-soft text-primary-soft-fg">
           <ShieldCheck className="h-6 w-6" />
         </div>
         <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">

@@ -200,17 +200,18 @@ export function AccountsView({
       </div>
 
       {accounts.length > 0 && (
-        <Card className="bg-gradient-to-br from-indigo-600 to-indigo-700 p-6 text-white border-0">
-          <p className="text-xs font-medium uppercase tracking-wide text-indigo-100">
+        <div className="editorial-hero relative overflow-hidden rounded-[22px] p-6">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/8 blur-2xl" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#b7d7c8]">
             Total Balance Across All Accounts
           </p>
-          <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums">
+          <p className="mt-2 text-3xl font-extrabold tracking-tight tabular-nums">
             {formatCurrency(totalNetWorth, currency)}
           </p>
-          <p className="mt-1 text-xs text-indigo-100/80">
+          <p className="mt-1.5 text-xs text-[#b7d7c8]/90">
             Calculated from opening balances, income, expenses, and internal transfers.
           </p>
-        </Card>
+        </div>
       )}
 
       {accounts.length === 0 ? (
@@ -236,7 +237,7 @@ export function AccountsView({
               <Card key={acc.id} className="p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-fg">
                       <Icon className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
@@ -322,7 +323,7 @@ export function AccountsView({
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                  <span className="text-sm font-bold text-primary tabular-nums">
                     {formatCurrency(Number(tr.amount), currency)}
                   </span>
                   <Button

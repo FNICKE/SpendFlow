@@ -25,7 +25,7 @@ export default async function ResetPasswordPage() {
         </p>
         <Link
           href="/forgot-password"
-          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white hover:bg-indigo-700"
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           Request new link
         </Link>

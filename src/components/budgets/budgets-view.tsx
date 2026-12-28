@@ -170,11 +170,11 @@ export function BudgetsView({
             <div
               className={cn(
                 "h-full rounded-full transition-all",
-                overallPct >= 100
-                  ? "bg-rose-500"
-                  : overallPct >= 80
-                    ? "bg-amber-500"
-                    : "bg-indigo-600"
+                    overallPct >= 100
+                      ? "bg-expense"
+                      : overallPct >= 80
+                        ? "bg-warning"
+                        : "bg-primary"
               )}
               style={{ width: `${Math.min(100, overallPct)}%` }}
             />

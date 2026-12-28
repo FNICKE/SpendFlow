@@ -158,7 +158,7 @@ export function TransactionsView({
           </Button>
           <a
             href={exportUrl}
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
           >
             <Download className="h-4 w-4" />
             Export CSV
@@ -323,7 +323,7 @@ export function TransactionsView({
                             type="button"
                             onClick={() => handleOpenReceipt(tx.receipt_path!)}
                             title="View receipt"
-                            className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-1.5 py-0.5 text-[11px] font-medium text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-1.5 py-0.5 text-[11px] font-semibold text-primary-soft-fg hover:opacity-85 cursor-pointer"
                           >
                             <Paperclip className="h-3 w-3" />
                             Receipt

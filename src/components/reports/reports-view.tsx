@@ -30,6 +30,15 @@ export interface TopCategoryItem {
   share: number;
 }
 
+const TOOLTIP_STYLE = {
+  borderRadius: "14px",
+  border: "1px solid var(--border)",
+  backgroundColor: "var(--card)",
+  color: "var(--foreground)",
+  boxShadow: "0 12px 24px -8px rgba(0, 0, 0, 0.16)",
+  fontSize: "12px",
+};
+
 export function ReportsView({
   monthlyPoints,
   topCategories,
@@ -51,10 +60,10 @@ export function ReportsView({
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
             Reports &amp; Insights
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             12-month financial performance, savings trend, and top spending categories.
           </p>
         </div>
@@ -71,58 +80,58 @@ export function ReportsView({
 
       {/* KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="editorial-hero rounded-[22px] p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#b7d7c8]">
+              Net Savings (12 Mo)
+            </span>
+            <Wallet className="h-4 w-4 text-[#fdfaf3]" />
+          </div>
+          <p className="mt-3 text-2xl font-extrabold tabular-nums">
+            {formatCurrency(totals.savings, currency)}
+          </p>
+          <p className="mt-1 text-xs text-[#b7d7c8]">
+            Savings rate: {totals.savingsRate.toFixed(1)}%
+          </p>
+        </div>
+
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               12-Mo Income
             </span>
-            <TrendingUp className="h-4 w-4 text-emerald-500" />
+            <TrendingUp className="h-4 w-4 text-income" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+          <p className="mt-3 text-2xl font-extrabold text-foreground tabular-nums">
             {formatCurrency(totals.income, currency)}
           </p>
         </Card>
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
               12-Mo Expenses
             </span>
-            <TrendingDown className="h-4 w-4 text-rose-500" />
+            <TrendingDown className="h-4 w-4 text-expense" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+          <p className="mt-3 text-2xl font-extrabold text-foreground tabular-nums">
             {formatCurrency(totals.expense, currency)}
           </p>
         </Card>
 
         <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Net Savings
-            </span>
-            <Wallet className="h-4 w-4 text-indigo-500" />
-          </div>
-          <p
-            className={cn(
-              "mt-2 text-2xl font-bold tabular-nums",
-              totals.savings >= 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-rose-600 dark:text-rose-400"
-            )}
-          >
-            {formatCurrency(totals.savings, currency)}
-          </p>
-        </Card>
-
-        <Card className="p-5">
-          <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
             Avg Monthly Spend
           </span>
-          <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
+          <p
+            className={cn(
+              "mt-3 text-2xl font-extrabold text-foreground tabular-nums"
+            )}
+          >
             {formatCurrency(totals.avgMonthlyExpense, currency)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Savings rate: {totals.savingsRate.toFixed(1)}%
+          <p className="mt-1 text-xs text-muted-foreground">
+            Across active months
           </p>
         </Card>
       </div>
@@ -130,10 +139,10 @@ export function ReportsView({
       {/* Net savings trend */}
       <Card className="p-6">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-base font-bold tracking-tight text-foreground">
             Monthly Net Savings Trend
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Income minus expenses for each of the last 12 months
           </p>
         </div>
@@ -146,35 +155,32 @@ export function ReportsView({
               <CartesianGrid
                 strokeDasharray="3 3"
                 vertical={false}
-                stroke="#e2e8f0"
-                className="dark:opacity-20"
+                stroke="var(--chart-grid)"
               />
               <XAxis
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748b", fontSize: 12 }}
+                tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748b", fontSize: 12 }}
+                tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
                 tickFormatter={(v) => formatCompactCurrency(Number(v), currency)}
               />
               <Tooltip
-                contentStyle={{
-                  borderRadius: "12px",
-                  border: "1px solid #e2e8f0",
-                  fontSize: "12px",
-                }}
+                contentStyle={TOOLTIP_STYLE}
+                itemStyle={{ color: "var(--foreground)" }}
+                labelStyle={{ color: "var(--muted-foreground)", fontWeight: 600 }}
                 formatter={(value) => formatCurrency(Number(value), currency)}
               />
               <Area
                 type="monotone"
                 dataKey="savings"
                 name="Net Savings"
-                stroke="#4f46e5"
-                fill="rgba(79, 70, 229, 0.14)"
+                stroke="var(--chart-savings)"
+                fill="var(--primary-soft)"
                 strokeWidth={2.5}
               />
             </AreaChart>
@@ -182,10 +188,10 @@ export function ReportsView({
         </div>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-7">
           <div className="mb-4">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold tracking-tight text-foreground">
               Income vs. Expenses (12 Months)
             </h2>
           </div>
@@ -198,43 +204,41 @@ export function ReportsView({
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke="#e2e8f0"
-                  className="dark:opacity-20"
+                  stroke="var(--chart-grid)"
                 />
                 <XAxis
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#64748b", fontSize: 11 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#64748b", fontSize: 12 }}
+                  tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
                   tickFormatter={(v) =>
                     formatCompactCurrency(Number(v), currency)
                   }
                 />
                 <Tooltip
-                  contentStyle={{
-                    borderRadius: "12px",
-                    border: "1px solid #e2e8f0",
-                    fontSize: "12px",
-                  }}
+                  cursor={{ fill: "var(--primary-soft)" }}
+                  contentStyle={TOOLTIP_STYLE}
+                  itemStyle={{ color: "var(--foreground)" }}
+                  labelStyle={{ color: "var(--muted-foreground)", fontWeight: 600 }}
                   formatter={(value) => formatCurrency(Number(value), currency)}
                 />
                 <Bar
                   dataKey="income"
                   name="Income"
-                  fill="#10b981"
-                  radius={[4, 4, 0, 0]}
+                  fill="var(--chart-income)"
+                  radius={[5, 5, 0, 0]}
                   maxBarSize={20}
                 />
                 <Bar
                   dataKey="expense"
                   name="Expense"
-                  fill="#f43f5e"
-                  radius={[4, 4, 0, 0]}
+                  fill="var(--chart-expense)"
+                  radius={[5, 5, 0, 0]}
                   maxBarSize={20}
                 />
               </BarChart>
@@ -244,14 +248,14 @@ export function ReportsView({
 
         <Card className="p-6 lg:col-span-5">
           <div className="mb-4">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold tracking-tight text-foreground">
               Top Expense Categories
             </h2>
-            <p className="text-xs text-slate-500">Last 12 months</p>
+            <p className="text-xs text-muted-foreground">Last 12 months</p>
           </div>
 
           {topCategories.length === 0 ? (
-            <div className="flex h-[240px] items-center justify-center text-sm text-slate-400">
+            <div className="flex h-[240px] items-center justify-center text-sm text-muted-foreground">
               No expense data yet.
             </div>
           ) : (
@@ -259,21 +263,21 @@ export function ReportsView({
               {topCategories.map((cat) => (
                 <div key={cat.name} className="space-y-1.5">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200 truncate">
+                    <span className="flex items-center gap-2 font-semibold text-foreground truncate">
                       <span
                         className="h-2.5 w-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: cat.color }}
                       />
                       {cat.name}
                     </span>
-                    <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums shrink-0">
+                    <span className="text-xs text-foreground/85 tabular-nums shrink-0">
                       {formatCurrency(cat.amount, currency)}{" "}
-                      <span className="text-slate-400">
+                      <span className="text-muted-foreground">
                         ({cat.share.toFixed(1)}%)
                       </span>
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
                     <div
                       className="h-full rounded-full"
                       style={{

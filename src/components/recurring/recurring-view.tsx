@@ -218,7 +218,7 @@ export function RecurringView({
                     <span
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
                       style={{
-                        backgroundColor: rule.categories?.color ?? "#6366f1",
+                        backgroundColor: rule.categories?.color ?? "#1f6b49",
                       }}
                     >
                       <CategoryIcon

@@ -159,7 +159,7 @@ function PasswordInput({
         onClick={() => setVisible((prev) => !prev)}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex items-center justify-center px-3 text-slate-400 transition-colors hover:text-slate-600 focus-visible:outline-none focus-visible:text-indigo-600 dark:text-slate-500 dark:hover:text-slate-300 cursor-pointer"
+        className="absolute inset-y-0 right-0 flex items-center justify-center px-3 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:text-primary cursor-pointer"
       >
         {visible ? (
           <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -218,7 +218,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
             </Label>
             <Link
               href="/forgot-password"
-              className="text-xs font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+              className="text-xs font-semibold text-primary hover:text-primary-hover"
             >
               Forgot password?
             </Link>
@@ -242,7 +242,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         Don&apos;t have an account?{" "}
         <Link
           href="/signup"
-          className="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+          className="font-semibold text-primary hover:text-primary-hover"
         >
           Sign up
         </Link>
@@ -300,7 +300,7 @@ export function SignupForm() {
         </p>
         <Link
           href="/login"
-          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white hover:bg-indigo-700"
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           Back to sign in
         </Link>
@@ -387,7 +387,7 @@ export function SignupForm() {
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+          className="font-semibold text-primary hover:text-primary-hover"
         >
           Sign in
         </Link>
@@ -430,7 +430,7 @@ export function ForgotPasswordForm() {
         </p>
         <Link
           href="/login"
-          className="mt-6 inline-flex h-10 items-center justify-center rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white hover:bg-indigo-700"
+          className="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
         >
           Back to sign in
         </Link>
@@ -472,7 +472,7 @@ export function ForgotPasswordForm() {
         Remember your password?{" "}
         <Link
           href="/login"
-          className="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+          className="font-semibold text-primary hover:text-primary-hover"
         >
           Sign in
         </Link>

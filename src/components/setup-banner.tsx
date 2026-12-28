@@ -23,7 +23,7 @@ export function SetupBanner() {
 
           <div className="mt-6 space-y-4">
             <div className="flex gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-              <Database className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+              <Database className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div className="text-sm">
                 <p className="font-semibold text-slate-900 dark:text-slate-100">
                   1. Run the SQL migration in Supabase
@@ -45,7 +45,7 @@ export function SetupBanner() {
             </div>
 
             <div className="flex gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-              <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+              <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div className="text-sm w-full">
                 <p className="font-semibold text-slate-900 dark:text-slate-100">
                   2. Copy{" "}
@@ -65,7 +65,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-or-publishable-key`}
             </div>
 
             <div className="flex gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-              <Terminal className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
+              <Terminal className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <div className="text-sm">
                 <p className="font-semibold text-slate-900 dark:text-slate-100">
                   3. Restart the Next.js dev server

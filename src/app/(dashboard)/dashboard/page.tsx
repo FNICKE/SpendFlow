@@ -89,7 +89,7 @@ export default async function DashboardPage({
       const key = tx.category_id ?? "uncategorized";
       const prev = expenseByCategory.get(key) ?? {
         name: tx.categories?.name ?? "Uncategorized",
-        color: tx.categories?.color ?? "#94a3b8",
+        color: tx.categories?.color ?? "#8c968e",
         value: 0,
       };
       prev.value += amt;
@@ -140,45 +140,15 @@ export default async function DashboardPage({
   const recentTransactions = monthTransactions.slice(0, 6);
   const currency = profile.currency;
 
-  const kpis = [
-    {
-      label: "Total Income",
-      value: formatCurrency(totalIncome, currency),
-      icon: ArrowUpRight,
-      tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-500/15 dark:text-emerald-400",
-    },
-    {
-      label: "Total Expenses",
-      value: formatCurrency(totalExpense, currency),
-      icon: ArrowDownRight,
-      tone: "text-rose-600 bg-rose-50 dark:bg-rose-500/15 dark:text-rose-400",
-    },
-    {
-      label: "Net Balance",
-      value: formatCurrency(netBalance, currency),
-      icon: Wallet,
-      tone:
-        netBalance >= 0
-          ? "text-indigo-600 bg-indigo-50 dark:bg-indigo-500/15 dark:text-indigo-400"
-          : "text-rose-600 bg-rose-50 dark:bg-rose-500/15 dark:text-rose-400",
-    },
-    {
-      label: "Savings Rate",
-      value: `${savingsRate.toFixed(1)}%`,
-      icon: Percent,
-      tone: "text-amber-600 bg-amber-50 dark:bg-amber-500/15 dark:text-amber-400",
-    },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Page header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">
             Dashboard
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             Financial overview for {label} across {accounts.length}{" "}
             {accounts.length === 1 ? "account" : "accounts"}.
           </p>
@@ -186,44 +156,98 @@ export default async function DashboardPage({
         <MonthSwitcher monthKey={monthKey} />
       </div>
 
-      {/* KPI cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map(({ label: kpiLabel, value, icon: Icon, tone }) => (
-          <Card key={kpiLabel} className="p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                {kpiLabel}
-              </p>
-              <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", tone)}>
-                <Icon className="h-4.5 w-4.5" />
-              </span>
-            </div>
-            <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {value}
+      {/* KPI cards: Hero Net Balance + 3 supporting cards */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-12">
+        <div className="editorial-hero relative overflow-hidden rounded-[22px] p-6 xl:col-span-4">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/8 blur-2xl" />
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#b7d7c8]">
+              Net Cashflow ({label})
             </p>
-          </Card>
-        ))}
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/12 text-[#fdfaf3]">
+              <Wallet className="h-4.5 w-4.5" />
+            </span>
+          </div>
+          <p className="mt-3 text-3xl font-extrabold tracking-tight tabular-nums">
+            {formatCurrency(netBalance, currency)}
+          </p>
+          <span className="mt-3 inline-flex items-center rounded-full bg-white/14 px-2.5 py-0.5 text-xs font-semibold text-[#e6f4ec]">
+            {netBalance >= 0 ? "Positive month" : "Spending exceeded income"}
+          </span>
+        </div>
+
+        <Card className="p-5 xl:col-span-3">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              Total Income
+            </p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-income-soft text-income">
+              <ArrowUpRight className="h-4.5 w-4.5" />
+            </span>
+          </div>
+          <p className="mt-3 text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
+            {formatCurrency(totalIncome, currency)}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Recorded inflows this month
+          </p>
+        </Card>
+
+        <Card className="p-5 xl:col-span-3">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              Total Expenses
+            </p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-expense-soft text-expense">
+              <ArrowDownRight className="h-4.5 w-4.5" />
+            </span>
+          </div>
+          <p className="mt-3 text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
+            {formatCurrency(totalExpense, currency)}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Across {categoryData.length}{" "}
+            {categoryData.length === 1 ? "category" : "categories"}
+          </p>
+        </Card>
+
+        <Card className="p-5 xl:col-span-2">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              Savings
+            </p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-warning-soft text-warning">
+              <Percent className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-3 text-2xl font-extrabold tracking-tight text-foreground tabular-nums">
+            {savingsRate.toFixed(1)}%
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Savings rate
+          </p>
+        </Card>
       </div>
 
       {/* Charts row */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-bold tracking-tight text-foreground">
                 Cashflow Trend
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-muted-foreground">
                 Income vs. expenses over the last 6 months
               </p>
             </div>
-            <div className="flex items-center gap-3 text-xs text-slate-500">
+            <div className="flex items-center gap-3 text-xs font-medium text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--chart-income)]" />
                 Income
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[var(--chart-expense)]" />
                 Expense
               </span>
             </div>
@@ -233,10 +257,10 @@ export default async function DashboardPage({
 
         <Card className="p-6 lg:col-span-5">
           <div className="mb-4">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold tracking-tight text-foreground">
               Spending by Category
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-muted-foreground">
               Where your money went in {label}
             </p>
           </div>
@@ -245,15 +269,15 @@ export default async function DashboardPage({
       </div>
 
       {/* Bottom row: Recent transactions & Budgets */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 lg:grid-cols-12">
         <Card className="p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold tracking-tight text-foreground">
               Recent Transactions
             </h2>
             <Link
               href="/transactions"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover"
             >
               View all
               <ArrowRight className="h-3.5 w-3.5" />
@@ -267,17 +291,17 @@ export default async function DashboardPage({
               description="Click 'Add transaction' to record your first income or expense."
             />
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            <div className="divide-y divide-border">
               {recentTransactions.map((tx) => (
                 <div
                   key={tx.id}
-                  className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                  className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white"
                       style={{
-                        backgroundColor: tx.categories?.color ?? "#64748b",
+                        backgroundColor: tx.categories?.color ?? "#6b756e",
                       }}
                     >
                       <CategoryIcon
@@ -286,10 +310,10 @@ export default async function DashboardPage({
                       />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                      <p className="truncate text-sm font-semibold text-foreground">
                         {tx.description || tx.categories?.name || "Untitled"}
                       </p>
-                      <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                      <p className="truncate text-xs text-muted-foreground">
                         {tx.categories?.name ?? "Uncategorized"} &middot;{" "}
                         {tx.accounts?.name ?? "Account"} &middot;{" "}
                         {formatDate(tx.transaction_date)}
@@ -298,10 +322,8 @@ export default async function DashboardPage({
                   </div>
                   <p
                     className={cn(
-                      "shrink-0 text-sm font-semibold tabular-nums",
-                      tx.type === "income"
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : "text-slate-900 dark:text-slate-100"
+                      "shrink-0 text-sm font-bold tabular-nums",
+                      tx.type === "income" ? "text-income" : "text-foreground"
                     )}
                   >
                     {tx.type === "income" ? "+" : "-"}
@@ -315,12 +337,12 @@ export default async function DashboardPage({
 
         <Card className="p-6 lg:col-span-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold tracking-tight text-foreground">
               Monthly Budgets
             </h2>
             <Link
               href={`/budgets?month=${monthKey}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-hover"
             >
               Manage
               <ArrowRight className="h-3.5 w-3.5" />
@@ -335,7 +357,7 @@ export default async function DashboardPage({
               action={
                 <Link
                   href={`/budgets?month=${monthKey}`}
-                  className="inline-flex h-8 items-center rounded-lg bg-indigo-600 px-3 text-xs font-medium text-white hover:bg-indigo-700"
+                  className="inline-flex h-9 items-center rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
                 >
                   Create a budget
                 </Link>
@@ -347,13 +369,13 @@ export default async function DashboardPage({
                 const isOver = item.pct >= 100;
                 const isWarn = item.pct >= 80 && item.pct < 100;
                 return (
-                  <div key={item.id} className="space-y-1.5">
+                  <div key={item.id} className="space-y-2">
                     <div className="flex items-center justify-between gap-2 text-sm">
-                      <span className="flex items-center gap-2 font-medium text-slate-800 dark:text-slate-200 truncate">
+                      <span className="flex items-center gap-2 font-semibold text-foreground truncate">
                         <span
                           className="h-2.5 w-2.5 rounded-full shrink-0"
                           style={{
-                            backgroundColor: item.category?.color ?? "#6366f1",
+                            backgroundColor: item.category?.color ?? "#1f6b49",
                           }}
                         />
                         {item.category?.name ?? "Category"}
@@ -364,20 +386,20 @@ export default async function DashboardPage({
                           </Badge>
                         )}
                       </span>
-                      <span className="text-xs text-slate-500 shrink-0 tabular-nums">
+                      <span className="text-xs text-muted-foreground shrink-0 tabular-nums">
                         {formatCurrency(item.spent, currency)} /{" "}
                         {formatCurrency(item.limit, currency)}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
                       <div
                         className={cn(
                           "h-full rounded-full transition-all",
                           isOver
-                            ? "bg-rose-500"
+                            ? "bg-expense"
                             : isWarn
-                              ? "bg-amber-500"
-                              : "bg-indigo-600"
+                              ? "bg-warning"
+                              : "bg-[var(--chart-income)]"
                         )}
                         style={{ width: `${Math.min(100, item.pct)}%` }}
                       />

@@ -27,6 +27,15 @@ export interface CategorySlice {
   color: string;
 }
 
+const TOOLTIP_STYLE = {
+  borderRadius: "14px",
+  border: "1px solid var(--border)",
+  backgroundColor: "var(--card)",
+  color: "var(--foreground)",
+  boxShadow: "0 12px 24px -8px rgba(0, 0, 0, 0.16)",
+  fontSize: "12px",
+};
+
 export function CashflowChart({
   data,
   currency,
@@ -41,44 +50,40 @@ export function CashflowChart({
           <CartesianGrid
             strokeDasharray="3 3"
             vertical={false}
-            stroke="#e2e8f0"
-            className="dark:opacity-20"
+            stroke="var(--chart-grid)"
           />
           <XAxis
             dataKey="month"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#64748b", fontSize: 12 }}
+            tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#64748b", fontSize: 12 }}
+            tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
             tickFormatter={(v) => formatCompactCurrency(Number(v), currency)}
           />
           <Tooltip
-            cursor={{ fill: "rgba(99, 102, 241, 0.06)" }}
-            contentStyle={{
-              borderRadius: "12px",
-              border: "1px solid #e2e8f0",
-              boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.08)",
-              fontSize: "12px",
-            }}
+            cursor={{ fill: "var(--primary-soft)" }}
+            contentStyle={TOOLTIP_STYLE}
+            itemStyle={{ color: "var(--foreground)" }}
+            labelStyle={{ color: "var(--muted-foreground)", fontWeight: 600 }}
             formatter={(value) => formatCurrency(Number(value), currency)}
           />
           <Bar
             dataKey="income"
             name="Income"
-            fill="#10b981"
+            fill="var(--chart-income)"
             radius={[6, 6, 0, 0]}
-            maxBarSize={28}
+            maxBarSize={26}
           />
           <Bar
             dataKey="expense"
             name="Expense"
-            fill="#f43f5e"
+            fill="var(--chart-expense)"
             radius={[6, 6, 0, 0]}
-            maxBarSize={28}
+            maxBarSize={26}
           />
         </BarChart>
       </ResponsiveContainer>
@@ -97,7 +102,7 @@ export function CategoryPieChart({
 
   if (data.length === 0 || total <= 0) {
     return (
-      <div className="flex h-[290px] items-center justify-center text-sm text-slate-400">
+      <div className="flex h-[290px] items-center justify-center text-sm text-muted-foreground">
         No expenses recorded for this month yet.
       </div>
     );
@@ -105,15 +110,15 @@ export function CategoryPieChart({
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <div className="h-[230px] w-full sm:w-[220px] shrink-0">
+      <div className="relative h-[230px] w-full sm:w-[215px] shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={data}
               dataKey="value"
               nameKey="name"
-              innerRadius={58}
-              outerRadius={88}
+              innerRadius={62}
+              outerRadius={90}
               paddingAngle={3}
               strokeWidth={0}
             >
@@ -122,16 +127,20 @@ export function CategoryPieChart({
               ))}
             </Pie>
             <Tooltip
-              contentStyle={{
-                borderRadius: "12px",
-                border: "1px solid #e2e8f0",
-                boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.08)",
-                fontSize: "12px",
-              }}
+              contentStyle={TOOLTIP_STYLE}
+              itemStyle={{ color: "var(--foreground)" }}
               formatter={(value) => formatCurrency(Number(value), currency)}
             />
           </PieChart>
         </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+            Spent
+          </span>
+          <span className="mt-0.5 text-sm font-extrabold text-foreground tabular-nums">
+            {formatCompactCurrency(total, currency)}
+          </span>
+        </div>
       </div>
 
       <div className="flex-1 space-y-2.5 max-h-[230px] overflow-y-auto pr-1">
@@ -144,15 +153,15 @@ export function CategoryPieChart({
                   className="h-2.5 w-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: item.color }}
                 />
-                <span className="truncate text-slate-700 dark:text-slate-300">
+                <span className="truncate text-foreground/85">
                   {item.name}
                 </span>
               </div>
-              <div className="text-right shrink-0">
-                <span className="font-medium text-slate-900 dark:text-slate-100">
+              <div className="text-right shrink-0 tabular-nums">
+                <span className="font-semibold text-foreground">
                   {formatCurrency(item.value, currency)}
                 </span>
-                <span className="ml-1.5 text-xs text-slate-400">{pct}%</span>
+                <span className="ml-1.5 text-xs text-muted-foreground">{pct}%</span>
               </div>
             </div>
           );

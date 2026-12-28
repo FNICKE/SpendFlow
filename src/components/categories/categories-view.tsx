@@ -240,8 +240,8 @@ export function CategoriesView({ categories }: { categories: Category[] }) {
                   className={cn(
                     "flex h-9 w-9 items-center justify-center rounded-lg border transition cursor-pointer",
                     icon === iconName
-                      ? "border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-300"
-                      : "border-slate-200 text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+                      ? "border-primary bg-primary-soft text-primary-soft-fg"
+                      : "border-border text-muted-foreground hover:bg-muted"
                   )}
                 >
                   <CategoryIcon name={iconName} className="h-4 w-4" />

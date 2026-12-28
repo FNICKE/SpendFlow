@@ -248,7 +248,7 @@ export function MfaSettings({
 
       {/* QR Code enrollment wizard */}
       {enrolling && (
-        <div className="mt-5 rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 dark:border-indigo-500/30 dark:bg-indigo-500/5">
+        <div className="mt-5 rounded-2xl border border-primary/25 bg-primary-soft/60 p-5">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             <div className="flex shrink-0 flex-col items-center">
               <div className="rounded-xl bg-white p-2 shadow-xs ring-1 ring-slate-200">
