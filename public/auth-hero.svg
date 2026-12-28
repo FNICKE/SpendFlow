@@ -1,0 +1,177 @@
+<svg width="1200" height="1500" viewBox="0 0 1200 1500" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Deep AlignUI navy-to-cobalt base gradient -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="1500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E121B"/>
+      <stop offset="48%" stop-color="#14225C"/>
+      <stop offset="100%" stop-color="#1D3BB5"/>
+    </linearGradient>
+
+    <!-- Soft electric blue ambient orb -->
+    <radialGradient id="orbBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#335CFF" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#335CFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#335CFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft emerald mint rim glow -->
+    <radialGradient id="orbEmerald" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1FC16B" stop-opacity="0.42"/>
+      <stop offset="55%" stop-color="#1FC16B" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#1FC16B" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft cyan accent orb -->
+    <radialGradient id="orbCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#47C2FF" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#47C2FF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#47C2FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Glass card surface gradients -->
+    <linearGradient id="glass1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="glass2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6895FF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="glassBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.38"/>
+      <stop offset="50%" stop-color="#97BAFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <!-- Cashflow ribbon stroke -->
+    <linearGradient id="curveStroke" x1="80" y1="1080" x2="1120" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#47C2FF" stop-opacity="0.1"/>
+      <stop offset="35%" stop-color="#6895FF" stop-opacity="0.95"/>
+      <stop offset="72%" stop-color="#3EE089" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#84EBB4" stop-opacity="0.25"/>
+    </linearGradient>
+
+    <!-- Area fill beneath curve -->
+    <linearGradient id="curveArea" x1="600" y1="560" x2="600" y2="1320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#335CFF" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#1FC16B" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0E121B" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Bar gradients -->
+    <linearGradient id="barBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6895FF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#335CFF" stop-opacity="0.10"/>
+    </linearGradient>
+    <linearGradient id="barMint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3EE089" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#1FC16B" stop-opacity="0.10"/>
+    </linearGradient>
+
+    <!-- Dot grid pattern -->
+    <pattern id="dots" x="0" y="0" width="44" height="44" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#FFFFFF" fill-opacity="0.10"/>
+    </pattern>
+
+    <!-- Soft gaussian glow -->
+    <filter id="blurBig" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="48"/>
+    </filter>
+    <filter id="blurSoft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <!-- Base background -->
+  <rect width="1200" height="1500" fill="url(#bg)"/>
+
+  <!-- Ambient glowing orbs -->
+  <circle cx="960" cy="260" r="460" fill="url(#orbBlue)"/>
+  <circle cx="240" cy="1260" r="520" fill="url(#orbEmerald)"/>
+  <circle cx="980" cy="1120" r="420" fill="url(#orbCyan)"/>
+
+  <!-- Subtle dot matrix texture -->
+  <rect width="1200" height="1500" fill="url(#dots)"/>
+
+  <!-- Concentric faint radar rings (top right) -->
+  <g stroke="#FFFFFF" stroke-opacity="0.06" fill="none">
+    <circle cx="1020" cy="240" r="210" stroke-width="1"/>
+    <circle cx="1020" cy="240" r="340" stroke-width="1"/>
+    <circle cx="1020" cy="240" r="470" stroke-width="1"/>
+  </g>
+
+  <!-- Floating angled glass geometric cards (upper right depth layer) -->
+  <g transform="translate(690, 120) rotate(9)">
+    <rect x="0" y="0" width="420" height="250" rx="34" fill="url(#glass1)" stroke="url(#glassBorder)" stroke-width="1.5"/>
+    <rect x="34" y="38" width="90" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.32"/>
+    <rect x="34" y="64" width="150" height="22" rx="8" fill="#FFFFFF" fill-opacity="0.22"/>
+    <circle cx="352" cy="58" r="22" fill="#3EE089" fill-opacity="0.28"/>
+    <circle cx="326" cy="58" r="22" fill="#6895FF" fill-opacity="0.32"/>
+    <!-- Subtle card bars -->
+    <rect x="34" y="176" width="54" height="38" rx="10" fill="url(#barBlue)"/>
+    <rect x="104" y="152" width="54" height="62" rx="10" fill="url(#barBlue)"/>
+    <rect x="174" y="128" width="54" height="86" rx="10" fill="url(#barMint)"/>
+    <rect x="244" y="142" width="54" height="72" rx="10" fill="url(#barBlue)"/>
+    <rect x="314" y="110" width="54" height="104" rx="10" fill="url(#barMint)"/>
+  </g>
+
+  <!-- Secondary floating translucent card (mid-right) -->
+  <g transform="translate(760, 460) rotate(-7)">
+    <rect x="0" y="0" width="330" height="186" rx="28" fill="url(#glass2)" stroke="url(#glassBorder)" stroke-width="1.5"/>
+    <circle cx="52" cy="56" r="22" fill="#1FC16B" fill-opacity="0.34"/>
+    <path d="M44 56 L50 62 L62 49" stroke="#D0FBE9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="92" y="42" width="142" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.38"/>
+    <rect x="92" y="64" width="96" height="9" rx="4.5" fill="#C0D5FF" fill-opacity="0.26"/>
+    <rect x="34" y="126" width="262" height="12" rx="6" fill="#FFFFFF" fill-opacity="0.12"/>
+    <rect x="34" y="126" width="184" height="12" rx="6" fill="#3EE089" fill-opacity="0.72"/>
+  </g>
+
+  <!-- Background glowing curve ribbon -->
+  <path d="M-40 1240 C160 1160, 260 1000, 420 980 C580 960, 680 1050, 840 900 C990 760, 1080 620, 1260 540 L1260 1540 L-40 1540 Z"
+        fill="url(#curveArea)"/>
+
+  <!-- Outer soft glow path -->
+  <path d="M-40 1240 C160 1160, 260 1000, 420 980 C580 960, 680 1050, 840 900 C990 760, 1080 620, 1260 540"
+        stroke="url(#curveStroke)" stroke-width="18" stroke-linecap="round" opacity="0.35" filter="url(#blurSoft)"/>
+
+  <!-- Crisp main cashflow curve -->
+  <path d="M-40 1240 C160 1160, 260 1000, 420 980 C580 960, 680 1050, 840 900 C990 760, 1080 620, 1260 540"
+        stroke="url(#curveStroke)" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+  <!-- Glowing secondary curve -->
+  <path d="M-40 1320 C180 1250, 320 1180, 520 1130 C700 1085, 860 1020, 1260 820"
+        stroke="#6895FF" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 10" fill="none"/>
+
+  <!-- Curve milestone dots -->
+  <g>
+    <circle cx="420" cy="980" r="16" fill="#335CFF" fill-opacity="0.32"/>
+    <circle cx="420" cy="980" r="6" fill="#FFFFFF"/>
+
+    <circle cx="840" cy="900" r="18" fill="#1FC16B" fill-opacity="0.35"/>
+    <circle cx="840" cy="900" r="7" fill="#D0FBE9"/>
+
+    <circle cx="1095" cy="645" r="14" fill="#47C2FF" fill-opacity="0.32"/>
+    <circle cx="1095" cy="645" r="5" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Abstract vertical glass bars along bottom -->
+  <g opacity="0.55">
+    <rect x="86" y="1280" width="44" height="190" rx="14" fill="url(#barBlue)"/>
+    <rect x="158" y="1210" width="44" height="260" rx="14" fill="url(#barMint)"/>
+    <rect x="230" y="1250" width="44" height="220" rx="14" fill="url(#barBlue)"/>
+    <rect x="302" y="1160" width="44" height="310" rx="14" fill="url(#barMint)"/>
+    <rect x="374" y="1225" width="44" height="245" rx="14" fill="url(#barBlue)"/>
+    <rect x="446" y="1120" width="44" height="350" rx="14" fill="url(#barMint)"/>
+  </g>
+
+  <!-- Delicate left-side vignette for crisp white text legibility -->
+  <linearGradient id="leftScrim" x1="0" y1="0" x2="100%" y2="0">
+    <stop offset="0%" stop-color="#0E121B" stop-opacity="0.58"/>
+    <stop offset="68%" stop-color="#0E121B" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="#0E121B" stop-opacity="0"/>
+  </linearGradient>
+  <rect width="1200" height="1500" fill="url(#leftScrim)"/>
+
+  <!-- Subtle bottom shine -->
+  <ellipse cx="600" cy="1480" rx="580" ry="110" fill="#1FC16B" fill-opacity="0.08" filter="url(#blurBig)"/>
+</svg>
