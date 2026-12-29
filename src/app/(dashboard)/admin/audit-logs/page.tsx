@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { VALID_AUDIT_ACTIONS, VALID_AUDIT_ENTITIES } from "@/lib/constants";
 import { requireSuperAdmin } from "@/lib/data";
+import { isUuid, sanitizeSearchQuery } from "@/lib/supabase/security";
 import type { AuditLog } from "@/lib/types";
 import {
   AuditLogsView,
@@ -11,28 +13,6 @@ export const metadata: Metadata = {
 };
 
 const PAGE_SIZE = 25;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const VALID_ACTIONS = new Set([
-  "INSERT",
-  "UPDATE",
-  "DELETE",
-  "SIGN_UP",
-  "SIGN_IN",
-  "EMAIL_CONFIRMED",
-  "PASSWORD_CHANGE",
-  "AUTH_UPDATE",
-]);
-const VALID_ENTITIES = new Set([
-  "auth_users",
-  "profiles",
-  "accounts",
-  "categories",
-  "transactions",
-  "budgets",
-  "recurring_transactions",
-  "transfers",
-]);
 
 export default async function AdminAuditLogsPage({
   searchParams,
@@ -47,9 +27,11 @@ export default async function AdminAuditLogsPage({
 }) {
   const params = await searchParams;
   const q = params.q?.trim() ?? "";
-  const action = params.action && VALID_ACTIONS.has(params.action) ? params.action : "";
-  const entity = params.entity && VALID_ENTITIES.has(params.entity) ? params.entity : "";
-  const userFilter = params.user && UUID_RE.test(params.user) ? params.user : "";
+  const action =
+    params.action && VALID_AUDIT_ACTIONS.has(params.action) ? params.action : "";
+  const entity =
+    params.entity && VALID_AUDIT_ENTITIES.has(params.entity) ? params.entity : "";
+  const userFilter = params.user && isUuid(params.user) ? params.user : "";
   const page = Math.max(1, Number.parseInt(params.page || "1", 10) || 1);
 
   const { supabase } = await requireSuperAdmin();
@@ -69,7 +51,7 @@ export default async function AdminAuditLogsPage({
     );
   }
   if (q) {
-    const safeQ = q.replace(/[,()*]/g, " ").trim();
+    const safeQ = sanitizeSearchQuery(q);
     if (safeQ) {
       listQuery = listQuery.or(
         `summary.ilike.%${safeQ}%,actor_email.ilike.%${safeQ}%`

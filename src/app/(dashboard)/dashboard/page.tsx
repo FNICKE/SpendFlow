@@ -15,7 +15,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { getCurrentUserContext } from "@/lib/data";
+import { getAccountBalancesMap, getCurrentUserContext } from "@/lib/data";
 import { ACCOUNT_TYPES } from "@/lib/constants";
 import type { AccountType, TransactionWithRelations } from "@/lib/types";
 import {
@@ -52,21 +52,24 @@ export default async function DashboardPage({
   searchParams: Promise<{ month?: string }>;
 }) {
   const params = await searchParams;
-  const { monthKey, monthStart, monthEnd, label } = getMonthRange(params.month);
-  const trendMonths = getRecentMonthKeys(monthKey, 6);
-  const trendStart = `${trendMonths[0]}-01`;
-
   const { supabase, user, profile, accounts, categories } =
     await getCurrentUserContext();
 
-  const [trendTxRes, monthTxRes, budgetsRes, allTxRes, transfersRes] =
+  const cycleStartDay = profile.month_start_day ?? 1;
+  const { monthKey, budgetMonth, monthStart, monthEnd, label } = getMonthRange(
+    params.month,
+    cycleStartDay
+  );
+  const trendMonths = getRecentMonthKeys(monthKey, 6);
+  const trendStart = getMonthRange(trendMonths[0], cycleStartDay).monthStart;
+
+  const [trendTotalsRes, monthTxRes, budgetsRes, balanceMap] =
     await Promise.all([
-      supabase
-        .from("transactions")
-        .select("type, amount, transaction_date")
-        .eq("user_id", user.id)
-        .gte("transaction_date", trendStart)
-        .lte("transaction_date", monthEnd),
+      supabase.rpc("get_monthly_totals", {
+        p_start: trendStart,
+        p_end: monthEnd,
+        p_cycle_start_day: cycleStartDay,
+      }),
       supabase
         .from("transactions")
         .select(
@@ -81,46 +84,24 @@ export default async function DashboardPage({
         .from("budgets")
         .select("*")
         .eq("user_id", user.id)
-        .eq("month", monthStart),
-      supabase
-        .from("transactions")
-        .select("account_id, type, amount")
-        .eq("user_id", user.id),
-      supabase
-        .from("transfers")
-        .select("from_account_id, to_account_id, amount")
-        .eq("user_id", user.id),
+        .eq("month", budgetMonth),
+      getAccountBalancesMap(supabase),
     ]);
 
   const monthTransactions = (monthTxRes.data ?? []) as unknown as TransactionWithRelations[];
-  const trendTransactions = trendTxRes.data ?? [];
+  const trendTotals = (trendTotalsRes.data ?? []) as {
+    cycle_key: string;
+    category_id: string | null;
+    type: "income" | "expense";
+    total_amount: number | string;
+  }[];
   const budgets = budgetsRes.data ?? [];
 
-  // Live account balances (opening balance + all transactions + internal transfers)
-  const deltaByAccount = new Map<string, number>();
-  for (const row of allTxRes.data ?? []) {
-    const amt = Number(row.amount);
-    const delta = row.type === "income" ? amt : -amt;
-    deltaByAccount.set(
-      row.account_id,
-      (deltaByAccount.get(row.account_id) ?? 0) + delta
-    );
-  }
-  for (const tr of transfersRes.data ?? []) {
-    const amt = Number(tr.amount);
-    deltaByAccount.set(
-      tr.from_account_id,
-      (deltaByAccount.get(tr.from_account_id) ?? 0) - amt
-    );
-    deltaByAccount.set(
-      tr.to_account_id,
-      (deltaByAccount.get(tr.to_account_id) ?? 0) + amt
-    );
-  }
+  // Exact live account balances via PostgreSQL RPC (no 1,000-row cap)
   const accountBalances = accounts.map((acc) => ({
     ...acc,
     current_balance:
-      Number(acc.opening_balance) + (deltaByAccount.get(acc.id) ?? 0),
+      balanceMap.get(acc.id)?.current_balance ?? Number(acc.opening_balance),
   }));
   const totalAccountBalance = accountBalances.reduce(
     (sum, acc) => sum + acc.current_balance,
@@ -153,15 +134,15 @@ export default async function DashboardPage({
   const savingsRate =
     totalIncome > 0 ? Math.max(-100, ((totalIncome - totalExpense) / totalIncome) * 100) : 0;
 
-  // Cashflow trend points
+  // Cashflow trend points from exact SQL sums
   const trendMap = new Map<string, { income: number; expense: number }>();
   for (const key of trendMonths) trendMap.set(key, { income: 0, expense: 0 });
-  for (const tx of trendTransactions) {
-    const mKey = tx.transaction_date.slice(0, 7);
-    const bucket = trendMap.get(mKey);
+  for (const row of trendTotals) {
+    const bucket = trendMap.get(row.cycle_key);
     if (!bucket) continue;
-    if (tx.type === "income") bucket.income += Number(tx.amount);
-    else bucket.expense += Number(tx.amount);
+    const amt = Number(row.total_amount);
+    if (row.type === "income") bucket.income += amt;
+    else bucket.expense += amt;
   }
   const cashflowData: MonthlyCashflowPoint[] = trendMonths.map((key) => {
     const bucket = trendMap.get(key) ?? { income: 0, expense: 0 };

@@ -3,7 +3,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { isSafeInternalRedirect, sessionNeedsMfa } from "@/lib/supabase/security";
+import {
+  isSafeInternalRedirect,
+  resolveSafeAppOrigin,
+  sessionNeedsMfa,
+} from "@/lib/supabase/security";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -70,10 +74,7 @@ export async function signUp(
   }
 
   const headerStore = await headers();
-  const origin =
-    headerStore.get("origin") ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    "http://localhost:3000";
+  const origin = resolveSafeAppOrigin(headerStore.get("origin"));
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -140,10 +141,7 @@ export async function requestPasswordReset(
   }
 
   const headerStore = await headers();
-  const origin =
-    headerStore.get("origin") ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    "http://localhost:3000";
+  const origin = resolveSafeAppOrigin(headerStore.get("origin"));
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(

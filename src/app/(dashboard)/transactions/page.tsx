@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getCurrentUserContext } from "@/lib/data";
-import { isUuid } from "@/lib/supabase/security";
+import { isUuid, sanitizeSearchQuery } from "@/lib/supabase/security";
 import type { TransactionWithRelations } from "@/lib/types";
 import { TransactionsView } from "@/components/transactions/transactions-view";
 
@@ -51,7 +51,8 @@ export default async function TransactionsPage({
   if (account) query = query.eq("account_id", account);
   if (from) query = query.gte("transaction_date", from);
   if (to) query = query.lte("transaction_date", to);
-  if (q) query = query.ilike("description", `%${q}%`);
+  const safeQ = sanitizeSearchQuery(q);
+  if (safeQ) query = query.ilike("description", `%${safeQ}%`);
 
   const offset = (page - 1) * PAGE_SIZE;
   const { data, count } = await query.range(offset, offset + PAGE_SIZE - 1);

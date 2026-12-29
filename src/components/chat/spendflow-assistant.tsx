@@ -13,7 +13,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getLocalTodayString } from "@/lib/utils";
 import { Button } from "@/components/ui/primitives";
 
 interface ChatMessage {
@@ -22,7 +22,11 @@ interface ChatMessage {
   content: string;
 }
 
-const STORAGE_KEY = "spendflow-assistant-history";
+const LEGACY_STORAGE_KEY = "spendflow-assistant-history";
+
+export function assistantStorageKey(userId: string) {
+  return `spendflow-assistant-history:${userId}`;
+}
 
 const QUICK_PROMPTS = [
   "How am I doing financially this month?",
@@ -126,7 +130,14 @@ function SafeMarkdown({ content }: { content: string }) {
   return <div className="space-y-0.5 text-[0.8125rem]">{elements}</div>;
 }
 
-export function SpendFlowAssistant({ firstName }: { firstName: string }) {
+export function SpendFlowAssistant({
+  userId,
+  firstName,
+}: {
+  userId: string;
+  firstName: string;
+}) {
+  const storageKey = assistantStorageKey(userId);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -142,7 +153,9 @@ export function SpendFlowAssistant({ firstName }: { firstName: string }) {
     if (!hydratedRef.current) {
       hydratedRef.current = true;
       try {
-        const saved = sessionStorage.getItem(STORAGE_KEY);
+        // Drop legacy shared key so previous users' chats never leak across accounts
+        sessionStorage.removeItem(LEGACY_STORAGE_KEY);
+        const saved = sessionStorage.getItem(storageKey);
         if (saved) {
           const parsed = JSON.parse(saved) as ChatMessage[];
           if (Array.isArray(parsed)) {
@@ -164,15 +177,15 @@ export function SpendFlowAssistant({ firstName }: { firstName: string }) {
     setOpen(true);
   };
 
-  // Persist conversation during current browser session
+  // Persist conversation during current browser session (scoped to userId)
   useEffect(() => {
     if (!hydratedRef.current) return;
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-20)));
+      sessionStorage.setItem(storageKey, JSON.stringify(messages.slice(-20)));
     } catch {
       // ignore
     }
-  }, [messages]);
+  }, [messages, storageKey]);
 
   // Auto-scroll to newest message
   useEffect(() => {
@@ -197,7 +210,7 @@ export function SpendFlowAssistant({ firstName }: { firstName: string }) {
     stopStreaming();
     setMessages([]);
     try {
-      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(storageKey);
     } catch {
       // ignore
     }
@@ -241,6 +254,7 @@ export function SpendFlowAssistant({ firstName }: { firstName: string }) {
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
         body: JSON.stringify({
+          clientDate: getLocalTodayString(),
           messages: nextHistory.slice(-20).map((m) => ({
             role: m.role,
             content: m.content,

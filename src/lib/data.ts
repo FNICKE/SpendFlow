@@ -1,9 +1,11 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { sessionNeedsMfa } from "@/lib/supabase/security";
 import type { Account, Category, Profile } from "./types";
 
-export async function getCurrentUserContext() {
+export const getCurrentUserContext = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -51,6 +53,38 @@ export async function getCurrentUserContext() {
     accounts: (accountsRes.data as Account[] | null) ?? [],
     categories: (categoriesRes.data as Category[] | null) ?? [],
   };
+});
+
+export interface AccountBalanceStat {
+  account_id: string;
+  tx_count: number;
+  current_balance: number;
+}
+
+/**
+ * Fetches exact live account balances via PostgreSQL RPC (no 1,000-row cap).
+ * Enforces RLS and MFA AAL2 server-side.
+ */
+export async function getAccountBalancesMap(
+  supabase: SupabaseClient
+): Promise<Map<string, AccountBalanceStat>> {
+  const { data, error } = await supabase.rpc("get_account_balances");
+  if (error) {
+    throw new Error(error.message);
+  }
+  const map = new Map<string, AccountBalanceStat>();
+  for (const row of (data ?? []) as {
+    account_id: string;
+    tx_count: number | string;
+    current_balance: number | string;
+  }[]) {
+    map.set(row.account_id, {
+      account_id: row.account_id,
+      tx_count: Number(row.tx_count ?? 0),
+      current_balance: Number(row.current_balance ?? 0),
+    });
+  }
+  return map;
 }
 
 export async function requireSuperAdmin() {

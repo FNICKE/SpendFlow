@@ -16,22 +16,31 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   const { supabase, profile } = await requireSuperAdmin();
 
-  const [profilesRes, accountsRes, categoriesRes, transactionsRes, budgetsRes] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("*")
-        .order("created_at", { ascending: false }),
-      supabase.from("accounts").select("*").order("created_at", { ascending: false }),
-      supabase.from("categories").select("id, name"),
-      supabase
-        .from("transactions")
-        .select("*")
-        .order("transaction_date", { ascending: false })
-        .order("created_at", { ascending: false })
-        .limit(500),
-      supabase.from("budgets").select("*").order("month", { ascending: false }),
-    ]);
+  const [
+    profilesRes,
+    accountsRes,
+    categoriesRes,
+    transactionsRes,
+    txCountRes,
+    budgetsCountRes,
+    budgetsRes,
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    supabase.from("accounts").select("*").order("created_at", { ascending: false }),
+    supabase.from("categories").select("id, name"),
+    supabase
+      .from("transactions")
+      .select("*")
+      .order("transaction_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(500),
+    supabase.from("transactions").select("id", { count: "exact", head: true }),
+    supabase.from("budgets").select("id", { count: "exact", head: true }),
+    supabase.from("budgets").select("*").order("month", { ascending: false }),
+  ]);
 
   const allProfiles = (profilesRes.data ?? []) as Profile[];
   const allAccounts = accountsRes.data ?? [];
@@ -130,6 +139,8 @@ export default async function AdminPage() {
       transactions={txRows}
       accounts={accountRows}
       budgets={budgetRows}
+      totalTransactionCount={txCountRes.count ?? txRows.length}
+      totalBudgetCount={budgetsCountRes.count ?? budgetRows.length}
       displayCurrency={profile.currency}
     />
   );

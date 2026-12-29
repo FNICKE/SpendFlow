@@ -61,3 +61,25 @@ export const ALLOWED_RECEIPT_TYPES = [
   "image/webp",
   "application/pdf",
 ];
+
+export const VALID_AUDIT_ACTIONS = new Set([
+  "INSERT",
+  "UPDATE",
+  "DELETE",
+  "SIGN_UP",
+  "SIGN_IN",
+  "EMAIL_CONFIRMED",
+  "PASSWORD_CHANGE",
+  "AUTH_UPDATE",
+]);
+
+export const VALID_AUDIT_ENTITIES = new Set([
+  "auth_users",
+  "profiles",
+  "accounts",
+  "categories",
+  "transactions",
+  "budgets",
+  "recurring_transactions",
+  "transfers",
+]);

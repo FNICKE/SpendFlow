@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { format, parseISO } from "date-fns";
 import { getCurrentUserContext } from "@/lib/data";
-import { getMonthKey, getRecentMonthKeys } from "@/lib/utils";
+import { getCycleKeyForDate, getMonthRange, getRecentMonthKeys } from "@/lib/utils";
 import {
   ReportsView,
   type ReportMonthPoint,
@@ -13,16 +13,18 @@ export const metadata: Metadata = {
 };
 
 export default async function ReportsPage() {
-  const { supabase, user, profile, categories } = await getCurrentUserContext();
-  const currentMonth = getMonthKey();
+  const { supabase, profile, categories } = await getCurrentUserContext();
+  const cycleStartDay = profile.month_start_day ?? 1;
+  const currentMonth = getCycleKeyForDate(new Date(), cycleStartDay);
   const monthKeys = getRecentMonthKeys(currentMonth, 12);
-  const startDate = `${monthKeys[0]}-01`;
+  const startDate = getMonthRange(monthKeys[0], cycleStartDay).monthStart;
+  const endDate = getMonthRange(currentMonth, cycleStartDay).monthEnd;
 
-  const { data: txRows } = await supabase
-    .from("transactions")
-    .select("type, amount, transaction_date, category_id")
-    .eq("user_id", user.id)
-    .gte("transaction_date", startDate);
+  const { data: rows } = await supabase.rpc("get_monthly_totals", {
+    p_start: startDate,
+    p_end: endDate,
+    p_cycle_start_day: cycleStartDay,
+  });
 
   const monthMap = new Map<string, { income: number; expense: number }>();
   for (const key of monthKeys) {
@@ -35,10 +37,14 @@ export default async function ReportsPage() {
   let totalIncome = 0;
   let totalExpense = 0;
 
-  for (const row of txRows ?? []) {
-    const amt = Number(row.amount);
-    const mKey = row.transaction_date.slice(0, 7);
-    const bucket = monthMap.get(mKey);
+  for (const row of (rows ?? []) as {
+    cycle_key: string;
+    category_id: string | null;
+    type: "income" | "expense";
+    total_amount: number | string;
+  }[]) {
+    const amt = Number(row.total_amount);
+    const bucket = monthMap.get(row.cycle_key);
     if (bucket) {
       if (row.type === "income") bucket.income += amt;
       else bucket.expense += amt;

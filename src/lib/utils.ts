@@ -1,6 +1,14 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { format, parseISO, startOfMonth, endOfMonth, subMonths } from "date-fns";
+import {
+  format,
+  parseISO,
+  startOfMonth,
+  endOfMonth,
+  subMonths,
+  subDays,
+  setDate,
+} from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -44,24 +52,61 @@ export function formatDate(dateStr: string): string {
   }
 }
 
+export function getLocalTodayString(date = new Date()): string {
+  return format(date, "yyyy-MM-dd");
+}
+
 export function getMonthKey(date = new Date()): string {
   return format(date, "yyyy-MM");
 }
 
-export function getMonthRange(monthKey?: string): {
+export function getCycleKeyForDate(date = new Date(), cycleStartDay = 1): string {
+  const safeDay = Math.min(28, Math.max(1, Math.trunc(cycleStartDay || 1)));
+  if (safeDay > 1 && date.getDate() >= safeDay) {
+    return format(new Date(date.getFullYear(), date.getMonth() + 1, 1), "yyyy-MM");
+  }
+  return format(date, "yyyy-MM");
+}
+
+export function getMonthRange(
+  monthKey?: string,
+  cycleStartDay = 1
+): {
   monthKey: string;
+  budgetMonth: string;
   monthStart: string;
   monthEnd: string;
   label: string;
 } {
+  const safeDay = Math.min(28, Math.max(1, Math.trunc(cycleStartDay || 1)));
   const safeKey =
-    monthKey && /^\d{4}-\d{2}$/.test(monthKey) ? monthKey : getMonthKey();
+    monthKey && /^\d{4}-\d{2}$/.test(monthKey)
+      ? monthKey
+      : getCycleKeyForDate(new Date(), safeDay);
   const baseDate = parseISO(`${safeKey}-01`);
+
+  if (safeDay <= 1) {
+    return {
+      monthKey: safeKey,
+      budgetMonth: `${safeKey}-01`,
+      monthStart: format(startOfMonth(baseDate), "yyyy-MM-dd"),
+      monthEnd: format(endOfMonth(baseDate), "yyyy-MM-dd"),
+      label: format(baseDate, "MMMM yyyy"),
+    };
+  }
+
+  const cycleStart = setDate(subMonths(baseDate, 1), safeDay);
+  const cycleEnd = subDays(setDate(baseDate, safeDay), 1);
+  const sameYear = cycleStart.getFullYear() === cycleEnd.getFullYear();
+
   return {
     monthKey: safeKey,
-    monthStart: format(startOfMonth(baseDate), "yyyy-MM-dd"),
-    monthEnd: format(endOfMonth(baseDate), "yyyy-MM-dd"),
-    label: format(baseDate, "MMMM yyyy"),
+    budgetMonth: `${safeKey}-01`,
+    monthStart: format(cycleStart, "yyyy-MM-dd"),
+    monthEnd: format(cycleEnd, "yyyy-MM-dd"),
+    label: sameYear
+      ? `${format(cycleStart, "d MMM")} – ${format(cycleEnd, "d MMM yyyy")}`
+      : `${format(cycleStart, "d MMM yyyy")} – ${format(cycleEnd, "d MMM yyyy")}`,
   };
 }
 

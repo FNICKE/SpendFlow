@@ -14,7 +14,7 @@ import type {
   TransactionType,
   TransactionWithRelations,
 } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, getLocalTodayString } from "@/lib/utils";
 import { Button, Input, Label, Modal, Select } from "@/components/ui/primitives";
 
 interface TransactionModalProps {
@@ -56,7 +56,7 @@ function TransactionModalForm({
     transaction?.category_id ?? ""
   );
   const [date, setDate] = useState(
-    transaction?.transaction_date ?? new Date().toISOString().slice(0, 10)
+    transaction?.transaction_date ?? getLocalTodayString()
   );
   const [description, setDescription] = useState(
     transaction?.description ?? ""

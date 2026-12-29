@@ -62,13 +62,13 @@ function parseCsvText(text: string): CsvImportRowInput[] {
       continue;
     }
 
-    let type: "income" | "expense" = rawAmount < 0 ? "expense" : "expense";
+    const amountHeader = headers[amountIdx];
+    let type: "income" | "expense" =
+      rawAmount < 0 || amountHeader.includes("debit") ? "expense" : "income";
     if (typeIdx !== -1) {
       const t = (cols[typeIdx] ?? "").toLowerCase();
       if (t === "income" || t === "credit" || t === "cr") type = "income";
       else if (t === "expense" || t === "debit" || t === "dr") type = "expense";
-    } else if (rawAmount > 0 && headers[amountIdx].includes("credit")) {
-      type = "income";
     }
 
     rows.push({

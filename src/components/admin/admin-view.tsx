@@ -76,12 +76,16 @@ export function AdminView({
   transactions,
   accounts,
   budgets,
+  totalTransactionCount,
+  totalBudgetCount,
   displayCurrency,
 }: {
   users: AdminUserSummary[];
   transactions: AdminTransactionRow[];
   accounts: AdminAccountRow[];
   budgets: AdminBudgetRow[];
+  totalTransactionCount?: number;
+  totalBudgetCount?: number;
   displayCurrency: CurrencyCode;
 }) {
   const [tab, setTab] = useState<"users" | "transactions" | "accounts" | "budgets">("users");
@@ -93,14 +97,24 @@ export function AdminView({
     [users, selectedUserId]
   );
 
-  const totalIncome = useMemo(
-    () => users.reduce((sum, u) => sum + u.totalIncome, 0),
-    [users]
-  );
-  const totalExpense = useMemo(
-    () => users.reduce((sum, u) => sum + u.totalExpense, 0),
-    [users]
-  );
+  // Group income/expense totals by currency so INR + USD + EUR are never mixed.
+  const totalsByCurrency = useMemo(() => {
+    const map = new Map<CurrencyCode, { income: number; expense: number }>();
+    for (const u of users) {
+      const cur = u.currency || displayCurrency;
+      const entry = map.get(cur) ?? { income: 0, expense: 0 };
+      entry.income += u.totalIncome;
+      entry.expense += u.totalExpense;
+      map.set(cur, entry);
+    }
+    return Array.from(map.entries());
+  }, [users, displayCurrency]);
+
+  const formatMultiCurrency = (field: "income" | "expense") => {
+    const nonZero = totalsByCurrency.filter(([, v]) => v[field] > 0);
+    if (nonZero.length === 0) return formatCurrency(0, displayCurrency);
+    return nonZero.map(([cur, v]) => formatCurrency(v[field], cur)).join(" · ");
+  };
 
   const normalizedSearch = search.trim().toLowerCase();
 
@@ -204,20 +218,20 @@ export function AdminView({
         {[
           { label: "Users", value: users.length, icon: Users },
           { label: "Accounts", value: accounts.length, icon: CreditCard },
-          { label: "Budgets", value: budgets.length, icon: PiggyBank },
+          { label: "Budgets", value: totalBudgetCount ?? budgets.length, icon: PiggyBank },
           {
             label: "Transactions",
-            value: transactions.length,
+            value: totalTransactionCount ?? transactions.length,
             icon: ArrowLeftRight,
           },
           {
             label: "Total Income",
-            value: formatCurrency(totalIncome, displayCurrency),
+            value: formatMultiCurrency("income"),
             icon: ArrowUpRight,
           },
           {
             label: "Total Expenses",
-            value: formatCurrency(totalExpense, displayCurrency),
+            value: formatMultiCurrency("expense"),
             icon: ArrowDownRight,
           },
         ].map(({ label, value, icon: Icon }) => (

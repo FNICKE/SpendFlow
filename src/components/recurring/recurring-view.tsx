@@ -26,7 +26,7 @@ import type {
   RecurringWithRelations,
   TransactionType,
 } from "@/lib/types";
-import { cn, formatCurrency, formatDate } from "@/lib/utils";
+import { cn, formatCurrency, formatDate, getLocalTodayString } from "@/lib/utils";
 import {
   Badge,
   Button,
@@ -78,7 +78,7 @@ export function RecurringView({
 
   const handleRunDue = () => {
     startTransition(async () => {
-      const result = await runDueRecurring();
+      const result = await runDueRecurring(getLocalTodayString());
       if (!result.success) {
         toast.error(result.error ?? "Failed to post due transactions.");
         return;

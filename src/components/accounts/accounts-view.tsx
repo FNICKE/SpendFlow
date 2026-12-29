@@ -27,7 +27,7 @@ import type {
   CurrencyCode,
   TransferWithRelations,
 } from "@/lib/types";
-import { cn, formatCurrency, formatDate } from "@/lib/utils";
+import { cn, formatCurrency, formatDate, getLocalTodayString } from "@/lib/utils";
 import {
   Badge,
   Button,
@@ -72,9 +72,7 @@ export function AccountsView({
   const [fromAccountId, setFromAccountId] = useState(accounts[0]?.id ?? "");
   const [toAccountId, setToAccountId] = useState(accounts[1]?.id ?? "");
   const [transferAmount, setTransferAmount] = useState("");
-  const [transferDate, setTransferDate] = useState(
-    new Date().toISOString().slice(0, 10)
-  );
+  const [transferDate, setTransferDate] = useState(() => getLocalTodayString());
   const [transferNote, setTransferNote] = useState("");
 
   const totalNetWorth = accounts.reduce(
@@ -102,7 +100,7 @@ export function AccountsView({
     setFromAccountId(accounts[0]?.id ?? "");
     setToAccountId(accounts[1]?.id ?? "");
     setTransferAmount("");
-    setTransferDate(new Date().toISOString().slice(0, 10));
+    setTransferDate(getLocalTodayString());
     setTransferNote("");
     setTransferOpen(true);
   };

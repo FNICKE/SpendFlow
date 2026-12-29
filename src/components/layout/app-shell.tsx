@@ -25,7 +25,10 @@ import type { Account, Category, CurrencyCode } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/primitives";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { SpendFlowAssistant } from "@/components/chat/spendflow-assistant";
+import {
+  SpendFlowAssistant,
+  assistantStorageKey,
+} from "@/components/chat/spendflow-assistant";
 import { TransactionModal } from "@/components/transactions/transaction-modal";
 
 const NAV_ITEMS = [
@@ -40,6 +43,7 @@ const NAV_ITEMS = [
 ];
 
 export function AppShell({
+  userId,
   userEmail,
   fullName,
   isSuperAdmin,
@@ -48,6 +52,7 @@ export function AppShell({
   categories,
   children,
 }: {
+  userId: string;
   userEmail: string;
   fullName: string;
   isSuperAdmin: boolean;
@@ -56,6 +61,14 @@ export function AppShell({
   categories: Category[];
   children: React.ReactNode;
 }) {
+  const clearAssistantStorage = () => {
+    try {
+      sessionStorage.removeItem(assistantStorageKey(userId));
+      sessionStorage.removeItem("spendflow-assistant-history");
+    } catch {
+      // ignore
+    }
+  };
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
@@ -147,7 +160,7 @@ export function AppShell({
               </p>
             </div>
           </div>
-          <form action={signOut}>
+          <form action={signOut} onSubmit={clearAssistantStorage}>
             <Button
               type="submit"
               variant="ghost"
@@ -202,7 +215,7 @@ export function AppShell({
                   {userEmail}
                 </p>
               </div>
-              <form action={signOut}>
+              <form action={signOut} onSubmit={clearAssistantStorage}>
                 <Button
                   type="submit"
                   variant="outline"
@@ -257,7 +270,10 @@ export function AppShell({
         currency={currency}
       />
 
-      <SpendFlowAssistant firstName={fullName.split(" ")[0] || "there"} />
+      <SpendFlowAssistant
+        userId={userId}
+        firstName={fullName.split(" ")[0] || "there"}
+      />
     </div>
   );
 }

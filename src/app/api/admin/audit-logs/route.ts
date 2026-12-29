@@ -1,31 +1,11 @@
 import { NextResponse } from "next/server";
+import { VALID_AUDIT_ACTIONS, VALID_AUDIT_ENTITIES } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 import {
   isUuid,
   requireSuperAdminSession,
   sanitizeSearchQuery,
 } from "@/lib/supabase/security";
-
-const VALID_ACTIONS = new Set([
-  "INSERT",
-  "UPDATE",
-  "DELETE",
-  "SIGN_UP",
-  "SIGN_IN",
-  "EMAIL_CONFIRMED",
-  "PASSWORD_CHANGE",
-  "AUTH_UPDATE",
-]);
-const VALID_ENTITIES = new Set([
-  "auth_users",
-  "profiles",
-  "accounts",
-  "categories",
-  "transactions",
-  "budgets",
-  "recurring_transactions",
-  "transfers",
-]);
 
 export async function GET(request: Request) {
   const supabase = await createClient();
@@ -51,10 +31,10 @@ export async function GET(request: Request) {
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  if (VALID_ACTIONS.has(action)) {
+  if (VALID_AUDIT_ACTIONS.has(action)) {
     query = query.eq("action", action);
   }
-  if (VALID_ENTITIES.has(entity)) {
+  if (VALID_AUDIT_ENTITIES.has(entity)) {
     query = query.eq("entity_type", entity);
   }
   if (userId && isUuid(userId)) {

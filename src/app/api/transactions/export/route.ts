@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { isUuid, requireAuthedSession } from "@/lib/supabase/security";
-import { escapeCsvCell } from "@/lib/utils";
+import {
+  isUuid,
+  requireAuthedSession,
+  sanitizeSearchQuery,
+} from "@/lib/supabase/security";
+import { escapeCsvCell, getLocalTodayString } from "@/lib/utils";
 
 export async function GET(request: Request) {
   const supabase = await createClient();
@@ -37,47 +41,59 @@ export async function GET(request: Request) {
     includeAllUsers = true;
   }
 
-  let query = supabase
-    .from("transactions")
-    .select(
-      "user_id, transaction_date, type, amount, description, categories(name), accounts(name)"
-    )
-    .order("transaction_date", { ascending: false })
-    .order("created_at", { ascending: false });
+  const safeQ = sanitizeSearchQuery(q);
 
-  if (!includeAllUsers) {
-    query = query.eq("user_id", user.id);
-  }
-  if (type === "income" || type === "expense") {
-    query = query.eq("type", type);
-  }
-  if (category && isUuid(category)) {
-    query = query.eq("category_id", category);
-  }
-  if (account && isUuid(account)) {
-    query = query.eq("account_id", account);
-  }
-  if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) {
-    query = query.gte("transaction_date", from);
-  }
-  if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) {
-    query = query.lte("transaction_date", to);
-  }
-  if (q) {
-    query = query.ilike("description", `%${q}%`);
-  }
+  const buildQuery = () => {
+    let query = supabase
+      .from("transactions")
+      .select(
+        "user_id, transaction_date, type, amount, description, categories(name), accounts(name)"
+      )
+      .order("transaction_date", { ascending: false })
+      .order("created_at", { ascending: false });
 
-  const { data, error } = await query;
+    if (!includeAllUsers) {
+      query = query.eq("user_id", user.id);
+    }
+    if (type === "income" || type === "expense") {
+      query = query.eq("type", type);
+    }
+    if (category && isUuid(category)) {
+      query = query.eq("category_id", category);
+    }
+    if (account && isUuid(account)) {
+      query = query.eq("account_id", account);
+    }
+    if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) {
+      query = query.gte("transaction_date", from);
+    }
+    if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) {
+      query = query.lte("transaction_date", to);
+    }
+    if (safeQ) {
+      query = query.ilike("description", `%${safeQ}%`);
+    }
+    return query;
+  };
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  // Paginate in 1,000-row chunks to avoid Supabase's default row cap
+  const PAGE_SIZE = 1000;
+  const allRows: NonNullable<Awaited<ReturnType<typeof buildQuery>>["data"]> = [];
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await buildQuery().range(offset, offset + PAGE_SIZE - 1);
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    if (!data || data.length === 0) break;
+    allRows.push(...data);
+    if (data.length < PAGE_SIZE) break;
   }
 
   const header = includeAllUsers
     ? ["User ID", "Date", "Type", "Category", "Account", "Amount", "Description"]
     : ["Date", "Type", "Category", "Account", "Amount", "Description"];
 
-  const rows = (data ?? []).map((row) => {
+  const rows = allRows.map((row) => {
     const cat = Array.isArray(row.categories) ? row.categories[0] : row.categories;
     const acc = Array.isArray(row.accounts) ? row.accounts[0] : row.accounts;
     const base = [
@@ -93,8 +109,8 @@ export async function GET(request: Request) {
 
   const csv = [header.join(","), ...rows].join("\r\n");
   const filename = includeAllUsers
-    ? `all-users-expenses-${new Date().toISOString().slice(0, 10)}.csv`
-    : `expenses-${new Date().toISOString().slice(0, 10)}.csv`;
+    ? `all-users-expenses-${getLocalTodayString()}.csv`
+    : `expenses-${getLocalTodayString()}.csv`;
 
   return new NextResponse(csv, {
     status: 200,

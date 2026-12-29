@@ -351,7 +351,7 @@ export async function bulkImportTransactions(
   accountId: string,
   rows: CsvImportRowInput[]
 ): Promise<ActionResult<{ importedCount: number; skippedCount: number }>> {
-  if (!accountId || !/^[0-9a-f-]{36}$/i.test(accountId)) {
+  if (!isUuid(accountId)) {
     return { success: false, error: "Select a valid target account." };
   }
   if (!Array.isArray(rows) || rows.length === 0) {

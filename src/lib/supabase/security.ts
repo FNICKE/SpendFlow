@@ -32,7 +32,64 @@ export function isSafeInternalRedirect(
 
 export function sanitizeSearchQuery(raw: string | null | undefined): string {
   if (!raw) return "";
-  return raw.replace(/[,()*\\]/g, " ").trim().slice(0, 120);
+  return raw
+    .replace(/[,()*\\"%_]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+}
+
+/**
+ * Resolves a safe app origin for auth emails (confirmation / password reset).
+ * Trusts the request `Origin` header only when it matches a configured app URL,
+ * preventing spoofed `Origin` headers from poisoning email links.
+ */
+export function resolveSafeAppOrigin(rawOrigin: string | null): string {
+  const candidates = [
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : null,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+    process.env.NODE_ENV !== "production" ? "http://localhost:3000" : null,
+    process.env.NODE_ENV !== "production" ? "http://127.0.0.1:3000" : null,
+  ];
+
+  const allowed = new Set<string>();
+  for (const c of candidates) {
+    if (!c) continue;
+    try {
+      allowed.add(new URL(c).origin);
+    } catch {
+      // skip malformed env value
+    }
+  }
+
+  if (rawOrigin) {
+    try {
+      const parsed = new URL(rawOrigin).origin;
+      if (allowed.has(parsed)) return parsed;
+    } catch {
+      // ignore invalid origin header
+    }
+  }
+
+  const preferred = process.env.NEXT_PUBLIC_APP_URL;
+  if (preferred) {
+    try {
+      return new URL(preferred).origin;
+    } catch {
+      // fall through
+    }
+  }
+
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`;
+  }
+  return "http://localhost:3000";
 }
 
 export async function sessionNeedsMfa(

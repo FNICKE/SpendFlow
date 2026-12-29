@@ -18,6 +18,7 @@ export default async function DashboardLayout({
 
   return (
     <AppShell
+      userId={user.id}
       userEmail={user.email ?? ""}
       fullName={profile.full_name || user.email?.split("@")[0] || "User"}
       isSuperAdmin={profile.role === "super_admin"}

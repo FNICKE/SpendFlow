@@ -14,15 +14,18 @@ export default async function BudgetsPage({
   searchParams: Promise<{ month?: string }>;
 }) {
   const params = await searchParams;
-  const { monthKey, monthStart, monthEnd, label } = getMonthRange(params.month);
   const { supabase, user, profile, categories } = await getCurrentUserContext();
+  const { monthKey, budgetMonth, monthStart, monthEnd, label } = getMonthRange(
+    params.month,
+    profile.month_start_day ?? 1
+  );
 
   const [budgetsRes, expensesRes] = await Promise.all([
     supabase
       .from("budgets")
       .select("*")
       .eq("user_id", user.id)
-      .eq("month", monthStart),
+      .eq("month", budgetMonth),
     supabase
       .from("transactions")
       .select("category_id, amount")
