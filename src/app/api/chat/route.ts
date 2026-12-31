@@ -66,6 +66,7 @@ const chatRequestSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  stream: z.boolean().optional(),
 });
 
 // Lightweight per-user sliding window limiter (20 requests / minute per instance)
@@ -307,10 +308,11 @@ ${recentTxLines.length ? recentTxLines.join("\n") : "- No transactions recorded 
 `.trim();
 }
 
-async function callGroqStream(
+async function callGroq(
   apiKey: string,
   model: string,
-  messages: { role: "system" | "user" | "assistant"; content: string }[]
+  messages: { role: "system" | "user" | "assistant"; content: string }[],
+  stream: boolean
 ) {
   return fetch(GROQ_API_URL, {
     method: "POST",
@@ -323,7 +325,7 @@ async function callGroqStream(
       messages,
       temperature: 0.4,
       max_tokens: 1200,
-      stream: true,
+      stream,
     }),
   });
 }
@@ -414,7 +416,8 @@ export async function POST(request: Request) {
       })),
     ];
 
-    let upstream = await callGroqStream(apiKey, PRIMARY_MODEL, groqMessages);
+    const wantStream = parsed.data.stream !== false;
+    let upstream = await callGroq(apiKey, PRIMARY_MODEL, groqMessages, wantStream);
     if (
       !upstream.ok &&
       (upstream.status === 404 || upstream.status === 400) &&
@@ -424,7 +427,7 @@ export async function POST(request: Request) {
       console.error(
         `[chat] Model ${PRIMARY_MODEL} failed (${upstream.status}): ${errText.slice(0, 200)}`
       );
-      upstream = await callGroqStream(apiKey, FALLBACK_MODEL, groqMessages);
+      upstream = await callGroq(apiKey, FALLBACK_MODEL, groqMessages, wantStream);
     }
 
     if (!upstream.ok || !upstream.body) {
@@ -440,6 +443,18 @@ export async function POST(request: Request) {
             ? "AI provider rate limit reached. Please try again in a few seconds."
             : "AI assistant is temporarily unavailable. Please try again.";
       return jsonErr(message, status);
+    }
+
+    // Non-streaming JSON mode for mobile clients (reliable across Android OkHttp & proxies)
+    if (!wantStream) {
+      const json = (await upstream.json()) as {
+        choices?: { message?: { content?: string } }[];
+      };
+      const reply = json.choices?.[0]?.message?.content?.trim() ?? "";
+      return NextResponse.json(
+        { reply: reply || "I didn't receive a reply. Please try again." },
+        { status: 200, headers: corsHeaders }
+      );
     }
 
     // Transform Groq SSE stream into a clean plain-text UTF-8 chunk stream

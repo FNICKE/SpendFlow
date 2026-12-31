@@ -87,9 +87,13 @@ const secureStorageAdapter = {
   },
 };
 
+const DEFAULT_API_URL = "https://spendflow-sepia.vercel.app";
+
 export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "";
-export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
+export const API_BASE_URL = (
+  process.env.EXPO_PUBLIC_API_URL?.trim() || DEFAULT_API_URL
+).replace(/\/+$/, "");
 
 export const isSupabaseConfigured = Boolean(
   SUPABASE_URL &&

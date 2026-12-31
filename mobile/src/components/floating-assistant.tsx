@@ -17,7 +17,11 @@ import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import { Copy, Send, Trash2, X } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { API_BASE_URL, secureStorageAdapter } from "@/lib/supabase";
+import {
+  API_BASE_URL,
+  secureStorageAdapter,
+  supabase,
+} from "@/lib/supabase";
 import { getLocalTodayString } from "@/lib/format";
 import { useAuth } from "@/providers/auth-provider";
 import { useNav } from "@/providers/nav-provider";
@@ -220,35 +224,53 @@ export function AssistantPanel({
     setSending(true);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/api/chat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(session?.access_token
-            ? { Authorization: `Bearer ${session.access_token}` }
-            : {}),
-        },
-        body: JSON.stringify({
-          clientDate: getLocalTodayString(),
-          messages: history.slice(-20).map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-        }),
-      });
+      const postChat = async (accessToken: string | undefined) => {
+        return fetch(`${API_BASE_URL}/api/chat`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json, text/plain",
+            ...(accessToken
+              ? { Authorization: `Bearer ${accessToken}` }
+              : {}),
+          },
+          body: JSON.stringify({
+            stream: false,
+            clientDate: getLocalTodayString(),
+            messages: history.slice(-20).map((m) => ({
+              role: m.role,
+              content: m.content,
+            })),
+          }),
+        });
+      };
+
+      // Always grab a fresh access token (not a potentially stale React context token)
+      const { data: sessionData } = await supabase.auth.getSession();
+      let token = sessionData.session?.access_token ?? session?.access_token;
+      let response = await postChat(token);
+
+      // Retry once after refreshing the Supabase session if token expired
+      if (response.status === 401) {
+        const { data: refreshed } = await supabase.auth.refreshSession();
+        if (refreshed.session?.access_token) {
+          token = refreshed.session.access_token;
+          response = await postChat(token);
+        }
+      }
 
       if (!response.ok) {
-        let errText = "AI assistant is temporarily unavailable.";
+        let errText = `Request failed (${response.status}). Please try again.`;
+        try {
+          const json = (await response.json()) as { error?: string };
+          if (json.error) errText = `${json.error} (${response.status})`;
+        } catch {
+          const raw = await response.text().catch(() => "");
+          if (raw.trim()) errText = `${raw.trim().slice(0, 180)} (${response.status})`;
+        }
         if (response.status === 401) {
           errText =
-            "Server rejected mobile login (401). Please deploy the latest web /api/chat update to Vercel, or point EXPO_PUBLIC_API_URL to your local Next.js server.";
-        } else {
-          try {
-            const json = (await response.json()) as { error?: string };
-            if (json.error) errText = json.error;
-          } catch {
-            // keep default
-          }
+            "Your login session expired (401). Please sign out and sign back in, then try again.";
         }
         setMessages((prev) =>
           prev.map((m) =>
@@ -258,29 +280,34 @@ export function AssistantPanel({
         return;
       }
 
-      const fullReply = await response.text();
+      const contentType = response.headers.get("content-type") ?? "";
+      let replyText = "";
+      if (contentType.includes("application/json")) {
+        const json = (await response.json()) as { reply?: string };
+        replyText = json.reply?.trim() ?? "";
+      } else {
+        replyText = (await response.text()).trim();
+      }
+
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
             ? {
                 ...m,
                 content:
-                  fullReply.trim() ||
-                  "I didn't receive a reply. Please try again.",
+                  replyText || "I didn't receive a reply. Please try again.",
               }
             : m
         )
       );
-    } catch {
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
             ? {
                 ...m,
-                content:
-                  Platform.OS === "web"
-                    ? "Could not reach /api/chat. Check your internet connection or verify that the latest web update is live on Vercel."
-                    : "Network error. Check your internet connection and EXPO_PUBLIC_API_URL.",
+                content: `Connection error reaching ${API_BASE_URL}/api/chat — ${detail}`,
               }
             : m
         )
