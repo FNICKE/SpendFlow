@@ -1,17 +1,21 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
+import Constants from "expo-constants";
 import * as Clipboard from "expo-clipboard";
+import * as Updates from "expo-updates";
 import {
   Copy,
   KeyRound,
   LogOut,
+  RefreshCw,
   Save,
   ShieldCheck,
   ShieldPlus,
   Trash2,
 } from "lucide-react-native";
-import { supabase } from "@/lib/supabase";
+import { secureStorageAdapter, supabase } from "@/lib/supabase";
+import { formatDateTime } from "@/lib/format";
 import { useAuth, type ThemeMode } from "@/providers/auth-provider";
 import { CURRENCIES } from "@/constants/spendflow";
 import type { CurrencyCode } from "@/types";
@@ -21,9 +25,12 @@ import {
   Button,
   Card,
   CenteredColumn,
+  Divider,
   InputField,
   SegmentedToggle,
 } from "@/components/primitives";
+
+const LAST_CHECKED_KEY = "spendflow-ota-last-checked";
 
 interface FactorRow {
   id: string;
@@ -60,6 +67,92 @@ export default function SettingsScreen() {
   } | null>(null);
   const [verifyCode, setVerifyCode] = useState("");
   const [mfaBusy, setMfaBusy] = useState(false);
+
+  // App & OTA update status state
+  const [lastCheckedIso, setLastCheckedIso] = useState<string | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<
+    "idle" | "up_to_date" | "available" | "dev" | "error"
+  >(__DEV__ || !Updates.isEnabled ? "dev" : "idle");
+
+  useEffect(() => {
+    let active = true;
+    void secureStorageAdapter.getItem(LAST_CHECKED_KEY).then((val) => {
+      if (active && val) setLastCheckedIso(val);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleCheckForUpdates = async () => {
+    const nowIso = new Date().toISOString();
+    setLastCheckedIso(nowIso);
+    void secureStorageAdapter.setItem(LAST_CHECKED_KEY, nowIso);
+
+    if (__DEV__ || !Updates.isEnabled) {
+      setUpdateStatus("dev");
+      Alert.alert(
+        "Development mode",
+        "OTA update checks run automatically on installed APK builds."
+      );
+      return;
+    }
+
+    setCheckingUpdate(true);
+    try {
+      const check = await Updates.checkForUpdateAsync();
+      if (!check.isAvailable) {
+        setUpdateStatus("up_to_date");
+        Alert.alert("Up to date", "You are running the latest SpendFlow update.");
+        return;
+      }
+      setUpdateStatus("available");
+      await Updates.fetchUpdateAsync();
+      Alert.alert(
+        "Update Ready",
+        "The latest SpendFlow update has been downloaded. Restart now to apply it?",
+        [
+          { text: "Later", style: "cancel" },
+          {
+            text: "Restart now",
+            onPress: () => void Updates.reloadAsync(),
+          },
+        ]
+      );
+    } catch (err) {
+      setUpdateStatus("error");
+      Alert.alert(
+        "Check failed",
+        err instanceof Error ? err.message : "Could not reach update server."
+      );
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
+
+  const appVersion = Constants.expoConfig?.version ?? "1.0.0";
+  const updateChannel =
+    Updates.channel || (__DEV__ ? "development" : "embedded");
+  const updateShortId = Updates.updateId
+    ? Updates.updateId.slice(0, 8)
+    : "Embedded build";
+  const lastUpdatedLabel = Updates.createdAt
+    ? formatDateTime(Updates.createdAt.toISOString())
+    : "Original APK build";
+  const lastCheckedLabel = lastCheckedIso
+    ? formatDateTime(lastCheckedIso)
+    : "Not checked yet";
+  const statusBadge =
+    updateStatus === "up_to_date"
+      ? { label: "Up to date", variant: "income" as const }
+      : updateStatus === "available"
+        ? { label: "Update ready", variant: "warning" as const }
+        : updateStatus === "error"
+          ? { label: "Check failed", variant: "expense" as const }
+          : updateStatus === "dev"
+            ? { label: "Dev preview", variant: "neutral" as const }
+            : { label: "OTA enabled", variant: "primary" as const };
 
   const loadFactors = useCallback(async () => {
     const { data } = await supabase.auth.mfa.listFactors();
@@ -481,6 +574,91 @@ export default function SettingsScreen() {
             </View>
           </View>
         ) : null}
+      </Card>
+
+      {/* App & OTA Update Status */}
+      <Card style={{ gap: 12 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: FONT.bold,
+              fontSize: 15.5,
+              letterSpacing: -0.25,
+              color: colors.foreground,
+              flex: 1,
+            }}
+          >
+            App &amp; Update Status
+          </Text>
+          <Badge label={statusBadge.label} variant={statusBadge.variant} />
+        </View>
+
+        <View
+          style={{
+            borderRadius: RADII.md,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.background,
+          }}
+        >
+          {[
+            { label: "App Version", value: `v${appVersion}` },
+            { label: "Update Channel", value: updateChannel },
+            { label: "Active Update ID", value: updateShortId },
+            { label: "Last Updated", value: lastUpdatedLabel },
+            { label: "Last Checked", value: lastCheckedLabel },
+          ].map((row, idx) => (
+            <View key={row.label}>
+              {idx > 0 ? <Divider /> : null}
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  paddingHorizontal: 12,
+                  paddingVertical: 10,
+                  gap: 12,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: FONT.medium,
+                    fontSize: 12.5,
+                    color: colors.mutedForeground,
+                  }}
+                >
+                  {row.label}
+                </Text>
+                <Text
+                  selectable
+                  style={{
+                    fontFamily: FONT.semibold,
+                    fontSize: 12.5,
+                    color: colors.foreground,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  {row.value}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <Button
+          title="Check for updates"
+          variant="outline"
+          loading={checkingUpdate}
+          icon={<RefreshCw size={15} color={colors.foreground} />}
+          onPress={() => void handleCheckForUpdates()}
+        />
       </Card>
 
       <Button
