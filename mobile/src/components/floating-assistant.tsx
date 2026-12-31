@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Modal,
@@ -79,46 +80,161 @@ export function SpendFlowBotIcon({
 }
 
 /**
- * Safe inline markdown renderer for **bold** segments & bullet lines (no raw HTML).
+ * Safe inline markdown renderer for headings, **bold**, `code`,
+ * numbered/bullet lists, and compact table rows (no raw HTML or ugly pipes).
  */
+function renderInlineTokens(
+  text: string,
+  strongColor: string,
+  codeBg: string,
+  keyPrefix: string
+) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <Text
+          key={`${keyPrefix}-b-${idx}`}
+          style={{ fontFamily: FONT.semibold, color: strongColor }}
+        >
+          {part.slice(2, -2)}
+        </Text>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <Text
+          key={`${keyPrefix}-c-${idx}`}
+          style={{
+            fontFamily: FONT.medium,
+            backgroundColor: codeBg,
+            color: strongColor,
+          }}
+        >
+          {` ${part.slice(1, -1)} `}
+        </Text>
+      );
+    }
+    return <React.Fragment key={`${keyPrefix}-t-${idx}`}>{part}</React.Fragment>;
+  });
+}
+
 function FormattedReply({
   content,
   textColor,
   strongColor,
+  codeBg,
+  borderColor,
 }: {
   content: string;
   textColor: string;
   strongColor: string;
+  codeBg: string;
+  borderColor: string;
 }) {
-  const lines = content.split("\n");
+  const cleanedContent = content.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+  const lines = cleanedContent.split("\n");
+
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: 5 }}>
       {lines.map((rawLine, lineIdx) => {
         const trimmed = rawLine.trim();
         if (!trimmed) return <View key={lineIdx} style={{ height: 4 }} />;
+
+        // Skip markdown table divider rows like | --- | --- |
+        if (/^\|?[\s:-]+\|[\s|:-]+\|?$/.test(trimmed)) return null;
+
+        // Render compact table row cleanly
+        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+          const cells = trimmed
+            .slice(1, -1)
+            .split("|")
+            .map((c) => c.trim())
+            .filter(Boolean);
+          if (cells.length === 0) return null;
+          return (
+            <View
+              key={lineIdx}
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                gap: 8,
+                paddingVertical: 5,
+                borderBottomWidth: StyleSheet.hairlineWidth,
+                borderBottomColor: borderColor,
+              }}
+            >
+              {cells.map((cell, cIdx) => (
+                <Text
+                  key={cIdx}
+                  selectable
+                  style={{
+                    flex: cIdx === 0 ? 1.4 : 1,
+                    textAlign: cIdx === cells.length - 1 && cells.length > 1 ? "right" : "left",
+                    fontFamily: cIdx === 0 ? FONT.medium : FONT.semibold,
+                    fontSize: 12.5,
+                    lineHeight: 18,
+                    color: textColor,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  {renderInlineTokens(cell, strongColor, codeBg, `tb-${lineIdx}-${cIdx}`)}
+                </Text>
+              ))}
+            </View>
+          );
+        }
+
+        // Clean heading line
+        if (/^#{1,3}\s+/.test(trimmed)) {
+          const headingText = trimmed.replace(/^#{1,3}\s+/, "");
+          return (
+            <Text
+              key={lineIdx}
+              selectable
+              style={{
+                fontFamily: FONT.bold,
+                fontSize: 14,
+                lineHeight: 20,
+                color: strongColor,
+                marginTop: lineIdx > 0 ? 4 : 0,
+              }}
+            >
+              {renderInlineTokens(headingText, strongColor, codeBg, `h-${lineIdx}`)}
+            </Text>
+          );
+        }
+
+        // Bullet or numbered list item
+        const numberedMatch = trimmed.match(/^(\d+\.)\s+(.*)$/);
         const isBullet = /^[-*•]\s+/.test(trimmed);
-        const clean = trimmed.replace(/^[-*•]\s+/, "").replace(/^#{1,3}\s+/, "");
-        const parts = clean.split(/(\*\*[^*]+\*\*)/g);
+        const marker = numberedMatch ? numberedMatch[1] : isBullet ? "•" : null;
+        const bodyText = numberedMatch
+          ? numberedMatch[2]
+          : isBullet
+            ? trimmed.replace(/^[-*•]\s+/, "")
+            : trimmed;
 
         return (
           <View
             key={lineIdx}
             style={{
               flexDirection: "row",
-              gap: isBullet ? 6 : 0,
-              paddingLeft: isBullet ? 2 : 0,
+              gap: marker ? 7 : 0,
+              paddingLeft: marker ? 2 : 0,
             }}
           >
-            {isBullet ? (
+            {marker ? (
               <Text
                 style={{
                   fontFamily: FONT.bold,
                   fontSize: 13.5,
                   lineHeight: 20,
                   color: strongColor,
+                  minWidth: numberedMatch ? 16 : 8,
                 }}
               >
-                •
+                {marker}
               </Text>
             ) : null}
             <Text
@@ -127,22 +243,11 @@ function FormattedReply({
                 flex: 1,
                 fontFamily: FONT.regular,
                 fontSize: 13.5,
-                lineHeight: 20,
+                lineHeight: 20.5,
                 color: textColor,
               }}
             >
-              {parts.map((part, idx) =>
-                part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-                  <Text
-                    key={idx}
-                    style={{ fontFamily: FONT.semibold, color: strongColor }}
-                  >
-                    {part.slice(2, -2)}
-                  </Text>
-                ) : (
-                  <React.Fragment key={idx}>{part}</React.Fragment>
-                )
-              )}
+              {renderInlineTokens(bodyText, strongColor, codeBg, `l-${lineIdx}`)}
             </Text>
           </View>
         );
@@ -547,17 +652,22 @@ export function AssistantPanel({
                       content={msg.content}
                       textColor={colors.foreground}
                       strongColor={colors.foreground}
+                      codeBg={colors.muted}
+                      borderColor={colors.border}
                     />
                   ) : (
-                    <Text
-                      style={{
-                        fontFamily: FONT.medium,
-                        fontSize: 13,
-                        color: colors.subtleText,
-                      }}
-                    >
-                      Thinking...
-                    </Text>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <ActivityIndicator size="small" color={colors.primary} />
+                      <Text
+                        style={{
+                          fontFamily: FONT.medium,
+                          fontSize: 13,
+                          color: colors.subtleText,
+                        }}
+                      >
+                        Thinking...
+                      </Text>
+                    </View>
                   )}
                 </View>
 

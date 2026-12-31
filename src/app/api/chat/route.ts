@@ -324,7 +324,7 @@ async function callGroq(
       model,
       messages,
       temperature: 0.4,
-      max_tokens: 1200,
+      max_tokens: 700,
       stream,
     }),
   });
@@ -420,7 +420,9 @@ export async function POST(request: Request) {
     let upstream = await callGroq(apiKey, PRIMARY_MODEL, groqMessages, wantStream);
     if (
       !upstream.ok &&
-      (upstream.status === 404 || upstream.status === 400) &&
+      (upstream.status === 404 ||
+        upstream.status === 400 ||
+        upstream.status === 429) &&
       PRIMARY_MODEL !== FALLBACK_MODEL
     ) {
       const errText = await upstream.text().catch(() => "");
@@ -450,7 +452,10 @@ export async function POST(request: Request) {
       const json = (await upstream.json()) as {
         choices?: { message?: { content?: string } }[];
       };
-      const reply = json.choices?.[0]?.message?.content?.trim() ?? "";
+      const rawReply = json.choices?.[0]?.message?.content ?? "";
+      const reply = rawReply
+        .replace(/<think>[\s\S]*?<\/think>/gi, "")
+        .trim();
       return NextResponse.json(
         { reply: reply || "I didn't receive a reply. Please try again." },
         { status: 200, headers: corsHeaders }
