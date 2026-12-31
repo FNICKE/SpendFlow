@@ -7,6 +7,7 @@ import {
   Activity,
   ArrowLeftRight,
   BarChart3,
+  Calendar,
   CreditCard,
   LayoutDashboard,
   LogOut,
@@ -34,6 +35,7 @@ import { TransactionModal } from "@/components/transactions/transaction-modal";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+  { href: "/calendar", label: "Calendar", icon: Calendar },
   { href: "/recurring", label: "Recurring", icon: Repeat },
   { href: "/budgets", label: "Budgets", icon: PiggyBank },
   { href: "/accounts", label: "Accounts", icon: CreditCard },

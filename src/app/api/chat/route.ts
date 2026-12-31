@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createClientFromBearer } from "@/lib/supabase/server";
 import { getAccountBalancesMap } from "@/lib/data";
 import { requireAuthedSession } from "@/lib/supabase/security";
 import {
@@ -15,6 +15,45 @@ export const dynamic = "force-dynamic";
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const PRIMARY_MODEL = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
 const FALLBACK_MODEL = "openai/gpt-oss-20b";
+
+function getCorsHeaders(request: Request): Record<string, string> {
+  const origin = request.headers.get("origin");
+  if (!origin) return {};
+  try {
+    const parsed = new URL(origin);
+    const isLocalhost =
+      parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    const allowedApp = process.env.NEXT_PUBLIC_APP_URL
+      ? new URL(process.env.NEXT_PUBLIC_APP_URL).origin
+      : null;
+    const prodVercel = process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : null;
+    if (
+      isLocalhost ||
+      (allowedApp && origin === allowedApp) ||
+      (prodVercel && origin === prodVercel)
+    ) {
+      return {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization",
+        "Access-Control-Max-Age": "86400",
+        Vary: "Origin",
+      };
+    }
+  } catch {
+    // ignore malformed origin
+  }
+  return {};
+}
+
+export async function OPTIONS(request: Request) {
+  return new NextResponse(null, {
+    status: 204,
+    headers: getCorsHeaders(request),
+  });
+}
 
 const chatMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -290,28 +329,58 @@ async function callGroqStream(
 }
 
 export async function POST(request: Request) {
+  const corsHeaders = getCorsHeaders(request);
+  const jsonErr = (error: string, status: number) =>
+    NextResponse.json({ error }, { status, headers: corsHeaders });
+
   try {
-    const supabase = await createClient();
-    const auth = await requireAuthedSession(supabase);
-    if (!auth.ok) {
-      return NextResponse.json({ error: auth.error }, { status: auth.status });
+    const authHeader = request.headers.get("authorization");
+    const bearerToken =
+      authHeader && authHeader.toLowerCase().startsWith("bearer ")
+        ? authHeader.slice(7).trim()
+        : null;
+
+    const supabase = bearerToken
+      ? createClientFromBearer(bearerToken)
+      : await createClient();
+
+    let userId: string;
+    if (bearerToken) {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser(bearerToken);
+      if (userError || !user) {
+        return jsonErr("Invalid or expired access token.", 401);
+      }
+      // Enforce database-level MFA AAL2 check (returns false if user has enrolled MFA at aal1)
+      const { data: mfaOk, error: mfaErr } = await supabase.rpc(
+        "has_valid_mfa_session"
+      );
+      if (mfaErr || mfaOk === false) {
+        return jsonErr("Two-factor verification required.", 403);
+      }
+      userId = user.id;
+    } else {
+      const auth = await requireAuthedSession(supabase);
+      if (!auth.ok) {
+        return jsonErr(auth.error, auth.status);
+      }
+      userId = auth.user.id;
     }
 
-    if (isRateLimited(auth.user.id)) {
-      return NextResponse.json(
-        { error: "Too many messages. Please wait a moment and try again." },
-        { status: 429 }
+    if (isRateLimited(userId)) {
+      return jsonErr(
+        "Too many messages. Please wait a moment and try again.",
+        429
       );
     }
 
     const apiKey = process.env.GROQ_API_KEY?.trim();
     if (!apiKey) {
-      return NextResponse.json(
-        {
-          error:
-            "AI Assistant is not configured yet. Add GROQ_API_KEY to your environment variables.",
-        },
-        { status: 503 }
+      return jsonErr(
+        "AI Assistant is not configured yet. Add GROQ_API_KEY to your environment variables.",
+        503
       );
     }
 
@@ -319,20 +388,20 @@ export async function POST(request: Request) {
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+      return jsonErr("Invalid JSON body.", 400);
     }
 
     const parsed = chatRequestSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message ?? "Invalid chat request." },
-        { status: 400 }
+      return jsonErr(
+        parsed.error.issues[0]?.message ?? "Invalid chat request.",
+        400
       );
     }
 
     const userContext = await buildUserFinancialContext(
       supabase,
-      auth.user.id,
+      userId,
       parsed.data.clientDate
     );
     const systemPrompt = `${APP_KNOWLEDGE}\n\n${userContext}`;
@@ -370,7 +439,7 @@ export async function POST(request: Request) {
           : upstream.status === 429
             ? "AI provider rate limit reached. Please try again in a few seconds."
             : "AI assistant is temporarily unavailable. Please try again.";
-      return NextResponse.json({ error: message }, { status });
+      return jsonErr(message, status);
     }
 
     // Transform Groq SSE stream into a clean plain-text UTF-8 chunk stream
@@ -426,6 +495,7 @@ export async function POST(request: Request) {
     return new NextResponse(stream, {
       status: 200,
       headers: {
+        ...corsHeaders,
         "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": "no-store, no-transform",
         "X-Accel-Buffering": "no",
@@ -433,9 +503,9 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     console.error("[chat] Unhandled error:", err);
-    return NextResponse.json(
-      { error: "Unable to process chat request right now. Please try again." },
-      { status: 500 }
+    return jsonErr(
+      "Unable to process chat request right now. Please try again.",
+      500
     );
   }
 }

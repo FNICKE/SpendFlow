@@ -6,6 +6,7 @@ import { sessionNeedsMfa } from "./security";
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/transactions",
+  "/calendar",
   "/recurring",
   "/budgets",
   "/accounts",
@@ -23,6 +24,18 @@ export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   if (!isSupabaseConfigured()) {
+    return supabaseResponse;
+  }
+
+  const pathname = request.nextUrl.pathname;
+  const authHeader = request.headers.get("authorization");
+  if (
+    pathname === "/api/chat" &&
+    (request.method === "OPTIONS" ||
+      (authHeader && authHeader.toLowerCase().startsWith("bearer ")))
+  ) {
+    // Mobile / Expo Web clients authenticate with a Bearer JWT; the route
+    // handler validates CORS, the token, and MFA AAL2 status directly.
     return supabaseResponse;
   }
 
@@ -52,7 +65,6 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
   const isProtected = PROTECTED_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );

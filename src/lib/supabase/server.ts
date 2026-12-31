@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { getSupabaseEnv } from "./env";
 
@@ -21,6 +22,26 @@ export async function createClient() {
           // Middleware/proxy refreshes the session cookie on the next request.
         }
       },
+    },
+  });
+}
+
+/**
+ * Creates a stateless Supabase client bound to a mobile Bearer access token
+ * so API routes can enforce identical RLS + MFA checks for native clients.
+ */
+export function createClientFromBearer(accessToken: string) {
+  const { url, anonKey } = getSupabaseEnv();
+  return createSupabaseClient(url, anonKey, {
+    global: {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    },
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
     },
   });
 }

@@ -1,0 +1,456 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import * as Clipboard from "expo-clipboard";
+import {
+  Copy,
+  KeyRound,
+  LogOut,
+  Save,
+  ShieldCheck,
+  ShieldPlus,
+  Trash2,
+} from "lucide-react-native";
+import { supabase } from "@/lib/supabase";
+import { useAuth, type ThemeMode } from "@/providers/auth-provider";
+import { CURRENCIES } from "@/constants/spendflow";
+import type { CurrencyCode } from "@/types";
+import { RADII } from "@/constants/theme";
+import {
+  Badge,
+  Button,
+  Card,
+  CenteredColumn,
+  InputField,
+  SegmentedToggle,
+} from "@/components/primitives";
+
+interface FactorRow {
+  id: string;
+  friendly_name?: string;
+  status: string;
+}
+
+export default function SettingsScreen() {
+  const {
+    user,
+    profile,
+    themeMode,
+    setThemeMode,
+    colors,
+    refreshData,
+    signOut,
+  } = useAuth();
+  const router = useRouter();
+
+  const [fullName, setFullName] = useState(profile?.full_name ?? "");
+  const [currency, setCurrency] = useState<CurrencyCode>(
+    profile?.currency ?? "INR"
+  );
+  const [monthStartDay, setMonthStartDay] = useState(
+    String(profile?.month_start_day ?? 1)
+  );
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  // MFA state
+  const [factors, setFactors] = useState<FactorRow[]>([]);
+  const [enrolling, setEnrolling] = useState<{
+    factorId: string;
+    secret: string;
+  } | null>(null);
+  const [verifyCode, setVerifyCode] = useState("");
+  const [mfaBusy, setMfaBusy] = useState(false);
+
+  const loadFactors = useCallback(async () => {
+    const { data } = await supabase.auth.mfa.listFactors();
+    setFactors(
+      (data?.totp ?? []).map((f) => ({
+        id: f.id,
+        friendly_name: f.friendly_name,
+        status: f.status,
+      }))
+    );
+  }, []);
+
+  useEffect(() => {
+    void loadFactors();
+  }, [loadFactors]);
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+    const day = Number.parseInt(monthStartDay, 10);
+    if (!fullName.trim() || !Number.isFinite(day) || day < 1 || day > 28) {
+      Alert.alert(
+        "Invalid settings",
+        "Enter a display name and cycle start day between 1 and 28."
+      );
+      return;
+    }
+    setSavingProfile(true);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({
+          full_name: fullName.trim(),
+          currency,
+          month_start_day: day,
+        })
+        .eq("id", user.id);
+      if (error) {
+        Alert.alert("Error", error.message);
+        return;
+      }
+      await refreshData();
+      Alert.alert("Saved", "Profile settings updated.");
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const startEnroll = async () => {
+    setMfaBusy(true);
+    try {
+      const { data: existing } = await supabase.auth.mfa.listFactors();
+      for (const stale of (existing?.totp ?? []).filter(
+        (f) => f.status !== "verified"
+      )) {
+        await supabase.auth.mfa.unenroll({ factorId: stale.id });
+      }
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "SpendFlow Authenticator",
+      });
+      if (error || !data) {
+        Alert.alert("Error", error?.message ?? "Could not start 2FA setup.");
+        return;
+      }
+      setEnrolling({ factorId: data.id, secret: data.totp.secret });
+      setVerifyCode("");
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const confirmEnroll = async () => {
+    if (!enrolling) return;
+    const cleaned = verifyCode.replace(/\s+/g, "");
+    if (!/^\d{6}$/.test(cleaned)) {
+      Alert.alert("Invalid code", "Enter the 6-digit code from your app.");
+      return;
+    }
+    setMfaBusy(true);
+    try {
+      const { data: ch, error: chErr } = await supabase.auth.mfa.challenge({
+        factorId: enrolling.factorId,
+      });
+      if (chErr) {
+        Alert.alert("Error", chErr.message);
+        return;
+      }
+      const { error: vErr } = await supabase.auth.mfa.verify({
+        factorId: enrolling.factorId,
+        challengeId: ch.id,
+        code: cleaned,
+      });
+      if (vErr) {
+        Alert.alert("Verification failed", "Invalid 6-digit code.");
+        return;
+      }
+      setEnrolling(null);
+      setVerifyCode("");
+      await loadFactors();
+      Alert.alert("2FA enabled", "Two-factor authentication is now active.");
+    } finally {
+      setMfaBusy(false);
+    }
+  };
+
+  const removeFactor = (id: string) => {
+    Alert.alert("Disable 2FA?", "Remove this authenticator app?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Remove",
+        style: "destructive",
+        onPress: () => {
+          void (async () => {
+            setMfaBusy(true);
+            try {
+              const { error } = await supabase.auth.mfa.unenroll({
+                factorId: id,
+              });
+              if (error) {
+                Alert.alert("Error", error.message);
+                return;
+              }
+              await loadFactors();
+            } finally {
+              setMfaBusy(false);
+            }
+          })();
+        },
+      },
+    ]);
+  };
+
+  const verifiedFactors = factors.filter((f) => f.status === "verified");
+
+  return (
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled"
+      style={{ flex: 1, backgroundColor: colors.background }}
+      contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
+    >
+      <CenteredColumn style={{ gap: 14 }}>
+      {/* Appearance */}
+      <Card style={{ gap: 10 }}>
+        <Text
+          style={{ fontSize: 15, fontWeight: "800", color: colors.foreground }}
+        >
+          Appearance
+        </Text>
+        <SegmentedToggle<ThemeMode>
+          options={[
+            { value: "system", label: "System" },
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+          ]}
+          value={themeMode}
+          onChange={setThemeMode}
+        />
+      </Card>
+
+      {/* Profile */}
+      <Card style={{ gap: 14 }}>
+        <Text
+          style={{ fontSize: 15, fontWeight: "800", color: colors.foreground }}
+        >
+          Profile &amp; Preferences
+        </Text>
+
+        <InputField
+          label="Email address"
+          value={user?.email ?? ""}
+          editable={false}
+        />
+        <InputField
+          label="Display name"
+          value={fullName}
+          onChangeText={setFullName}
+          maxLength={80}
+        />
+
+        <View style={{ gap: 6 }}>
+          <Text
+            style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+          >
+            Default currency
+          </Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {CURRENCIES.map((c) => {
+              const active = currency === c.code;
+              return (
+                <Pressable
+                  key={c.code}
+                  onPress={() => setCurrency(c.code)}
+                  style={{
+                    paddingHorizontal: 11,
+                    paddingVertical: 7,
+                    borderRadius: RADII.md,
+                    borderWidth: 1,
+                    borderColor: active ? colors.primary : colors.border,
+                    backgroundColor: active ? colors.primarySoft : colors.card,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: "700",
+                      color: active ? colors.primarySoftFg : colors.foreground,
+                    }}
+                  >
+                    {c.symbol} {c.code}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <InputField
+          label="Budget cycle start day (1–28)"
+          value={monthStartDay}
+          onChangeText={(t) => setMonthStartDay(t.replace(/\D/g, "").slice(0, 2))}
+          keyboardType="number-pad"
+        />
+
+        <Button
+          title="Save changes"
+          loading={savingProfile}
+          icon={<Save size={16} color="#ffffff" />}
+          onPress={() => void handleSaveProfile()}
+        />
+      </Card>
+
+      {/* Password */}
+      <Card style={{ gap: 10 }}>
+        <Text
+          style={{ fontSize: 15, fontWeight: "800", color: colors.foreground }}
+        >
+          Password
+        </Text>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+          Update your SpendFlow login password anytime.
+        </Text>
+        <Button
+          title="Change password"
+          variant="outline"
+          icon={<KeyRound size={16} color={colors.foreground} />}
+          onPress={() => router.push("/(auth)/reset-password")}
+        />
+      </Card>
+
+      {/* TOTP 2FA */}
+      <Card style={{ gap: 12 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 15,
+              fontWeight: "800",
+              color: colors.foreground,
+              flex: 1,
+            }}
+          >
+            Two-Factor Authentication
+          </Text>
+          <Badge
+            label={verifiedFactors.length > 0 ? "Enabled" : "Not enabled"}
+            variant={verifiedFactors.length > 0 ? "income" : "neutral"}
+          />
+        </View>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+          Add a 6-digit authenticator code from Google Authenticator, Authy, or
+          1Password.
+        </Text>
+
+        {verifiedFactors.map((f) => (
+          <View
+            key={f.id}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: 12,
+              borderRadius: RADII.md,
+              backgroundColor: colors.muted,
+            }}
+          >
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
+              <ShieldCheck size={18} color={colors.income} />
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: "700",
+                  color: colors.foreground,
+                }}
+              >
+                {f.friendly_name || "Authenticator App"}
+              </Text>
+            </View>
+            <Pressable onPress={() => removeFactor(f.id)} hitSlop={8}>
+              <Trash2 size={16} color={colors.expense} />
+            </Pressable>
+          </View>
+        ))}
+
+        {!enrolling && verifiedFactors.length === 0 ? (
+          <Button
+            title="Set up authenticator"
+            loading={mfaBusy}
+            icon={<ShieldPlus size={16} color="#ffffff" />}
+            onPress={() => void startEnroll()}
+          />
+        ) : null}
+
+        {enrolling ? (
+          <View style={{ gap: 10 }}>
+            <Text style={{ fontSize: 12, color: colors.foreground }}>
+              1. Copy this secret key into your authenticator app:
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+                backgroundColor: colors.muted,
+                borderRadius: RADII.md,
+                padding: 10,
+              }}
+            >
+              <Text
+                selectable
+                style={{
+                  flex: 1,
+                  fontSize: 12,
+                  fontWeight: "600",
+                  color: colors.foreground,
+                }}
+              >
+                {enrolling.secret}
+              </Text>
+              <Pressable
+                onPress={() => {
+                  void Clipboard.setStringAsync(enrolling.secret);
+                  Alert.alert("Copied", "Secret key copied to clipboard.");
+                }}
+                hitSlop={8}
+              >
+                <Copy size={16} color={colors.primary} />
+              </Pressable>
+            </View>
+            <InputField
+              label="2. Enter the 6-digit verification code"
+              value={verifyCode}
+              onChangeText={(t) =>
+                setVerifyCode(t.replace(/\D/g, "").slice(0, 6))
+              }
+              keyboardType="number-pad"
+              maxLength={6}
+              placeholder="000000"
+            />
+            <View style={{ flexDirection: "row", gap: 8 }}>
+              <Button
+                title="Cancel"
+                variant="outline"
+                style={{ flex: 1 }}
+                onPress={() => setEnrolling(null)}
+              />
+              <Button
+                title="Verify & enable"
+                loading={mfaBusy}
+                style={{ flex: 1.5 }}
+                onPress={() => void confirmEnroll()}
+              />
+            </View>
+          </View>
+        ) : null}
+      </Card>
+
+      <Button
+        title="Sign out"
+        variant="outline"
+        icon={<LogOut size={16} color={colors.expense} />}
+        onPress={() => void signOut()}
+      />
+      </CenteredColumn>
+    </ScrollView>
+  );
+}
