@@ -136,7 +136,7 @@ function FormattedReply({
   const lines = cleanedContent.split("\n");
 
   return (
-    <View style={{ gap: 5 }}>
+    <View style={{ gap: 6, width: "100%" }}>
       {lines.map((rawLine, lineIdx) => {
         const trimmed = rawLine.trim();
         if (!trimmed) return <View key={lineIdx} style={{ height: 4 }} />;
@@ -144,7 +144,7 @@ function FormattedReply({
         // Skip markdown table divider rows like | --- | --- |
         if (/^\|?[\s:-]+\|[\s|:-]+\|?$/.test(trimmed)) return null;
 
-        // Render compact table row cleanly
+        // Render compact table row cleanly with full horizontal width
         if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
           const cells = trimmed
             .slice(1, -1)
@@ -157,9 +157,11 @@ function FormattedReply({
               key={lineIdx}
               style={{
                 flexDirection: "row",
+                alignItems: "flex-start",
                 justifyContent: "space-between",
-                gap: 8,
-                paddingVertical: 5,
+                width: "100%",
+                gap: 10,
+                paddingVertical: 6,
                 borderBottomWidth: StyleSheet.hairlineWidth,
                 borderBottomColor: borderColor,
               }}
@@ -169,8 +171,12 @@ function FormattedReply({
                   key={cIdx}
                   selectable
                   style={{
-                    flex: cIdx === 0 ? 1.4 : 1,
-                    textAlign: cIdx === cells.length - 1 && cells.length > 1 ? "right" : "left",
+                    flexShrink: 1,
+                    flexGrow: cIdx === 0 ? 1 : 0,
+                    textAlign:
+                      cIdx === cells.length - 1 && cells.length > 1
+                        ? "right"
+                        : "left",
                     fontFamily: cIdx === 0 ? FONT.medium : FONT.semibold,
                     fontSize: 12.5,
                     lineHeight: 18,
@@ -208,48 +214,64 @@ function FormattedReply({
         // Bullet or numbered list item
         const numberedMatch = trimmed.match(/^(\d+\.)\s+(.*)$/);
         const isBullet = /^[-*•]\s+/.test(trimmed);
-        const marker = numberedMatch ? numberedMatch[1] : isBullet ? "•" : null;
-        const bodyText = numberedMatch
-          ? numberedMatch[2]
-          : isBullet
-            ? trimmed.replace(/^[-*•]\s+/, "")
-            : trimmed;
-
-        return (
-          <View
-            key={lineIdx}
-            style={{
-              flexDirection: "row",
-              gap: marker ? 7 : 0,
-              paddingLeft: marker ? 2 : 0,
-            }}
-          >
-            {marker ? (
+        if (numberedMatch || isBullet) {
+          const marker = numberedMatch ? numberedMatch[1] : "•";
+          const bodyText = numberedMatch
+            ? numberedMatch[2]
+            : trimmed.replace(/^[-*•]\s+/, "");
+          return (
+            <View
+              key={lineIdx}
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                width: "100%",
+                gap: 7,
+                paddingLeft: 2,
+              }}
+            >
               <Text
                 style={{
                   fontFamily: FONT.bold,
                   fontSize: 13.5,
-                  lineHeight: 20,
+                  lineHeight: 20.5,
                   color: strongColor,
-                  minWidth: numberedMatch ? 16 : 8,
+                  minWidth: numberedMatch ? 18 : 8,
                 }}
               >
                 {marker}
               </Text>
-            ) : null}
-            <Text
-              selectable
-              style={{
-                flex: 1,
-                fontFamily: FONT.regular,
-                fontSize: 13.5,
-                lineHeight: 20.5,
-                color: textColor,
-              }}
-            >
-              {renderInlineTokens(bodyText, strongColor, codeBg, `l-${lineIdx}`)}
-            </Text>
-          </View>
+              <Text
+                selectable
+                style={{
+                  flexShrink: 1,
+                  flexGrow: 1,
+                  fontFamily: FONT.regular,
+                  fontSize: 13.5,
+                  lineHeight: 20.5,
+                  color: textColor,
+                }}
+              >
+                {renderInlineTokens(bodyText, strongColor, codeBg, `l-${lineIdx}`)}
+              </Text>
+            </View>
+          );
+        }
+
+        // Normal paragraph line — no flex-row wrapper so Android Yoga wraps naturally
+        return (
+          <Text
+            key={lineIdx}
+            selectable
+            style={{
+              fontFamily: FONT.regular,
+              fontSize: 13.5,
+              lineHeight: 20.5,
+              color: textColor,
+            }}
+          >
+            {renderInlineTokens(trimmed, strongColor, codeBg, `p-${lineIdx}`)}
+          </Text>
         );
       })}
     </View>
@@ -623,7 +645,14 @@ export function AssistantPanel({
               >
                 <View
                   style={{
-                    maxWidth: "88%",
+                    width:
+                      !isUser &&
+                      (msg.content.includes("\n") ||
+                        msg.content.includes("|") ||
+                        msg.content.length > 36)
+                        ? "92%"
+                        : undefined,
+                    maxWidth: "92%",
                     backgroundColor: isUser ? colors.primary : colors.card,
                     borderWidth: isUser ? 0 : 1,
                     borderColor: colors.border,
