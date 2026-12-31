@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Wallet } from "lucide-react-native";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
+import { LanguageProvider } from "@/providers/language-provider";
 import { NavProvider, useNav } from "@/providers/nav-provider";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { FONT } from "@/constants/theme";
@@ -263,9 +264,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <AuthProvider>
-          <NavProvider>
-            <RootNavigator />
-          </NavProvider>
+          <LanguageProvider>
+            <NavProvider>
+              <RootNavigator />
+            </NavProvider>
+          </LanguageProvider>
         </AuthProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

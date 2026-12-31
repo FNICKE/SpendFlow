@@ -19,6 +19,8 @@ import { secureStorageAdapter, supabase } from "@/lib/supabase";
 import { fetchExchangeRate, type ExchangeRateResult } from "@/lib/exchange-rates";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 import { useAuth, type ThemeMode } from "@/providers/auth-provider";
+import { useLanguage } from "@/providers/language-provider";
+import { LANGUAGES } from "@/lib/i18n";
 import { CURRENCIES } from "@/constants/spendflow";
 import type { CurrencyCode } from "@/types";
 import { FONT, RADII } from "@/constants/theme";
@@ -50,6 +52,7 @@ export default function SettingsScreen() {
     refreshData,
     signOut,
   } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const router = useRouter();
 
   const [fullName, setFullName] = useState(profile?.full_name ?? "");
@@ -374,6 +377,59 @@ export default function SettingsScreen() {
       contentContainerStyle={{ padding: 16, paddingBottom: 40 }}
     >
       <CenteredColumn style={{ gap: 14 }}>
+      {/* Language */}
+      <Card style={{ gap: 10 }}>
+        <Text
+          style={{
+            fontFamily: FONT.bold,
+            fontSize: 15.5,
+            letterSpacing: -0.25,
+            color: colors.foreground,
+          }}
+        >
+          {t("language")}
+        </Text>
+        <Text
+          style={{
+            fontFamily: FONT.regular,
+            fontSize: 12.5,
+            color: colors.mutedForeground,
+          }}
+        >
+          {t("languageDesc")}
+        </Text>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          {LANGUAGES.map((lang) => {
+            const active = language === lang.code;
+            return (
+              <Pressable
+                key={lang.code}
+                onPress={() => setLanguage(lang.code)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 10,
+                  borderRadius: RADII.md,
+                  borderWidth: 1,
+                  borderColor: active ? colors.primary : colors.border,
+                  backgroundColor: active ? colors.primarySoft : colors.card,
+                  alignItems: "center",
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: active ? FONT.bold : FONT.semibold,
+                    fontSize: 13,
+                    color: active ? colors.primarySoftFg : colors.foreground,
+                  }}
+                >
+                  {lang.nativeLabel}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </Card>
+
       {/* Appearance */}
       <Card style={{ gap: 10 }}>
         <Text

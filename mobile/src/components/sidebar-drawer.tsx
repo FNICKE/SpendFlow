@@ -37,58 +37,60 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { useAuth } from "@/providers/auth-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { useNav } from "@/providers/nav-provider";
+import { LANGUAGES, type TranslationKey } from "@/lib/i18n";
 import { FONT, RADII } from "@/constants/theme";
 
 export const SIDEBAR_WIDTH = 272;
 
 interface NavItem {
-  label: string;
+  labelKey: TranslationKey;
   href: Href;
   match: (pathname: string) => boolean;
   icon: LucideIcon;
 }
 
 interface NavGroup {
-  title: string;
+  titleKey: TranslationKey;
   items: NavItem[];
 }
 
 const MAIN_GROUP: NavGroup = {
-  title: "Main",
+  titleKey: "groupMain",
   items: [
     {
-      label: "Overview",
+      labelKey: "navOverview",
       href: "/(tabs)",
       match: (p) => p === "/" || p === "/index" || p === "/(tabs)",
       icon: LayoutDashboard,
     },
     {
-      label: "Transactions",
+      labelKey: "navTransactions",
       href: "/(tabs)/transactions",
       match: (p) => p.startsWith("/transactions") || p.startsWith("/(tabs)/transactions"),
       icon: ArrowLeftRight,
     },
     {
-      label: "Calendar",
+      labelKey: "navCalendar",
       href: "/calendar",
       match: (p) => p.startsWith("/calendar"),
       icon: Calendar,
     },
     {
-      label: "Recurring",
+      labelKey: "navRecurring",
       href: "/recurring",
       match: (p) => p.startsWith("/recurring"),
       icon: Repeat,
     },
     {
-      label: "Budgets",
+      labelKey: "navBudgets",
       href: "/(tabs)/budgets",
       match: (p) => p.startsWith("/budgets") || p.startsWith("/(tabs)/budgets"),
       icon: PiggyBank,
     },
     {
-      label: "Accounts",
+      labelKey: "navAccounts",
       href: "/(tabs)/accounts",
       match: (p) => p.startsWith("/accounts") || p.startsWith("/(tabs)/accounts"),
       icon: CreditCard,
@@ -97,28 +99,28 @@ const MAIN_GROUP: NavGroup = {
 };
 
 const TOOLS_GROUP: NavGroup = {
-  title: "Tools",
+  titleKey: "groupTools",
   items: [
     {
-      label: "Reports",
+      labelKey: "navReports",
       href: "/reports",
       match: (p) => p.startsWith("/reports"),
       icon: BarChart3,
     },
     {
-      label: "Categories",
+      labelKey: "navCategories",
       href: "/categories",
       match: (p) => p.startsWith("/categories"),
       icon: Tags,
     },
     {
-      label: "SpendFlow AI",
+      labelKey: "navAssistant",
       href: "/assistant",
       match: (p) => p.startsWith("/assistant"),
       icon: Sparkles,
     },
     {
-      label: "Settings",
+      labelKey: "navSettings",
       href: "/settings",
       match: (p) => p.startsWith("/settings"),
       icon: Settings,
@@ -127,16 +129,16 @@ const TOOLS_GROUP: NavGroup = {
 };
 
 const ADMIN_GROUP: NavGroup = {
-  title: "Administration",
+  titleKey: "groupAdmin",
   items: [
     {
-      label: "Super Admin",
+      labelKey: "navAdmin",
       href: "/admin",
       match: (p) => p === "/admin" || p === "/admin/index",
       icon: ShieldCheck,
     },
     {
-      label: "Audit Logs",
+      labelKey: "navAuditLogs",
       href: "/admin/audit-logs",
       match: (p) => p.startsWith("/admin/audit-logs"),
       icon: Activity,
@@ -157,6 +159,7 @@ export function SidebarContent({
 }) {
   const { user, profile, isSuperAdmin, isDark, setThemeMode, colors, signOut } =
     useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const { openAddTx } = useNav();
   const pathname = usePathname();
   const router = useRouter();
@@ -241,7 +244,7 @@ export function SidebarContent({
                 marginTop: 1,
               }}
             >
-              Personal Finance
+              {t("brandSub")}
             </Text>
           </View>
         </View>
@@ -306,7 +309,7 @@ export function SidebarContent({
                 color: "#ffffff",
               }}
             >
-              Add transaction
+              {t("addTransaction")}
             </Text>
           </LinearGradient>
         </Pressable>
@@ -318,7 +321,7 @@ export function SidebarContent({
         contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 16, gap: 18 }}
       >
         {groups.map((group) => (
-          <View key={group.title} style={{ gap: 3 }}>
+          <View key={group.titleKey} style={{ gap: 3 }}>
             <Text
               style={{
                 fontFamily: FONT.semibold,
@@ -330,14 +333,14 @@ export function SidebarContent({
                 marginBottom: 4,
               }}
             >
-              {group.title}
+              {t(group.titleKey)}
             </Text>
             {group.items.map((item) => {
               const Icon = item.icon;
               const active = item.match(pathname);
               return (
                 <Pressable
-                  key={item.label}
+                  key={item.labelKey}
                   onPress={() => handleNavigate(item.href)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
@@ -392,7 +395,7 @@ export function SidebarContent({
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </Text>
                 </Pressable>
               );
@@ -411,6 +414,46 @@ export function SidebarContent({
           gap: 10,
         }}
       >
+        {/* Compact Language switcher (EN / हिन्दी / मराठी) */}
+        <View
+          style={{
+            flexDirection: "row",
+            backgroundColor: colors.muted,
+            borderRadius: RADII.md,
+            padding: 3,
+            gap: 3,
+          }}
+        >
+          {LANGUAGES.map((lang) => {
+            const active = language === lang.code;
+            return (
+              <Pressable
+                key={lang.code}
+                onPress={() => setLanguage(lang.code)}
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingVertical: 6.5,
+                  borderRadius: RADII.sm,
+                  backgroundColor: active ? colors.card : "transparent",
+                  boxShadow: active ? colors.cardShadow : undefined,
+                }}
+              >
+                <Text
+                  style={{
+                    fontFamily: active ? FONT.semibold : FONT.medium,
+                    fontSize: 11.5,
+                    color: active ? colors.foreground : colors.subtleText,
+                  }}
+                >
+                  {lang.shortLabel}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         {/* Compact Light / Dark pill switcher */}
         <View
           style={{
@@ -446,7 +489,7 @@ export function SidebarContent({
                 color: !isDark ? colors.foreground : colors.subtleText,
               }}
             >
-              Light
+              {t("light")}
             </Text>
           </Pressable>
           <Pressable
@@ -474,7 +517,7 @@ export function SidebarContent({
                 color: isDark ? colors.foreground : colors.subtleText,
               }}
             >
-              Dark
+              {t("dark")}
             </Text>
           </Pressable>
         </View>
@@ -561,7 +604,7 @@ export function SidebarContent({
               color: colors.expense,
             }}
           >
-            Sign out
+            {t("signOut")}
           </Text>
         </Pressable>
       </View>

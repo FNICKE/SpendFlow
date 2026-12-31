@@ -27,21 +27,26 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/primitives";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import {
+  LanguageSwitcher,
+  useLanguage,
+  type TranslationKey,
+} from "@/lib/i18n";
+import {
   SpendFlowAssistant,
   assistantStorageKey,
 } from "@/components/chat/spendflow-assistant";
 import { TransactionModal } from "@/components/transactions/transaction-modal";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/transactions", label: "Transactions", icon: ArrowLeftRight },
-  { href: "/calendar", label: "Calendar", icon: Calendar },
-  { href: "/recurring", label: "Recurring", icon: Repeat },
-  { href: "/budgets", label: "Budgets", icon: PiggyBank },
-  { href: "/accounts", label: "Accounts", icon: CreditCard },
-  { href: "/reports", label: "Reports", icon: BarChart3 },
-  { href: "/categories", label: "Categories", icon: Tags },
-  { href: "/settings", label: "Settings", icon: Settings },
+const NAV_ITEMS: { href: string; labelKey: TranslationKey; icon: typeof LayoutDashboard }[] = [
+  { href: "/dashboard", labelKey: "navDashboard", icon: LayoutDashboard },
+  { href: "/transactions", labelKey: "navTransactions", icon: ArrowLeftRight },
+  { href: "/calendar", labelKey: "navCalendar", icon: Calendar },
+  { href: "/recurring", labelKey: "navRecurring", icon: Repeat },
+  { href: "/budgets", labelKey: "navBudgets", icon: PiggyBank },
+  { href: "/accounts", labelKey: "navAccounts", icon: CreditCard },
+  { href: "/reports", labelKey: "navReports", icon: BarChart3 },
+  { href: "/categories", labelKey: "navCategories", icon: Tags },
+  { href: "/settings", labelKey: "navSettings", icon: Settings },
 ];
 
 export function AppShell({
@@ -72,6 +77,7 @@ export function AppShell({
     }
   };
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
 
@@ -85,14 +91,14 @@ export function AppShell({
   const navItems = isSuperAdmin
     ? [
         ...NAV_ITEMS,
-        { href: "/admin", label: "Super Admin", icon: ShieldCheck },
-        { href: "/admin/audit-logs", label: "Audit Logs", icon: Activity },
+        { href: "/admin", labelKey: "navAdmin" as TranslationKey, icon: ShieldCheck },
+        { href: "/admin/audit-logs", labelKey: "navAuditLogs" as TranslationKey, icon: Activity },
       ]
     : NAV_ITEMS;
 
   const renderNavLinks = (onNavigate?: () => void) => (
     <nav className="space-y-1">
-      {navItems.map(({ href, label, icon: Icon }) => {
+      {navItems.map(({ href, labelKey, icon: Icon }) => {
         const active =
           href === "/admin"
             ? pathname === "/admin"
@@ -110,7 +116,7 @@ export function AppShell({
             )}
           >
             <Icon className="h-4.5 w-4.5 shrink-0" />
-            {label}
+            {t(labelKey)}
           </Link>
         );
       })}
@@ -130,7 +136,7 @@ export function AppShell({
               SpendFlow
             </span>
             <span className="mt-0.5 block text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              Personal Finance
+              {t("brandSub")}
             </span>
           </div>
         </div>
@@ -142,12 +148,13 @@ export function AppShell({
             onClick={() => setAddModalOpen(true)}
           >
             <Plus className="h-4 w-4" />
-            Add transaction
+            {t("addTransaction")}
           </Button>
           {renderNavLinks()}
         </div>
 
         <div className="space-y-2 border-t border-border p-4">
+          <LanguageSwitcher compact />
           <ThemeToggle />
           <div className="flex items-center gap-3 rounded-2xl bg-muted/65 p-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-bold text-primary-foreground">
@@ -170,7 +177,7 @@ export function AppShell({
               className="w-full justify-start text-muted-foreground hover:bg-expense-soft hover:text-expense"
             >
               <LogOut className="h-4 w-4" />
-              Sign out
+              {t("signOut")}
             </Button>
           </form>
         </div>
@@ -208,6 +215,7 @@ export function AppShell({
             </div>
 
             <div className="space-y-2 border-t border-border p-4">
+              <LanguageSwitcher compact />
               <ThemeToggle />
               <div className="px-2 pt-1">
                 <p className="truncate text-sm font-semibold text-foreground">
@@ -225,7 +233,7 @@ export function AppShell({
                   className="w-full justify-center"
                 >
                   <LogOut className="h-4 w-4" />
-                  Sign out
+                  {t("signOut")}
                 </Button>
               </form>
             </div>

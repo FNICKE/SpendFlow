@@ -8,6 +8,7 @@ import { updateProfile } from "@/actions/profile";
 import { CURRENCIES } from "@/lib/constants";
 import type { CurrencyCode, Profile } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
+import { LanguageSwitcher, useLanguage } from "@/lib/i18n";
 import { Badge, Button, Card, Input, Label, Select } from "@/components/ui/primitives";
 import {
   MfaSettings,
@@ -24,6 +25,7 @@ export function SettingsView({
   totpFactors: TotpFactorSummary[];
 }) {
   const [isPending, startTransition] = useTransition();
+  const { t } = useLanguage();
   const [fullName, setFullName] = useState(profile.full_name ?? "");
   const [currency, setCurrency] = useState<CurrencyCode>(profile.currency);
   const [monthStartDay, setMonthStartDay] = useState(
@@ -103,16 +105,30 @@ export function SettingsView({
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Settings
+          {t("settingsTitle")}
         </h1>
         <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-          Manage your profile, preferred currency, and data exports.
+          {t("settingsSub")}
         </p>
       </div>
 
       <Card className="p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              {t("language")}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {t("languageDesc")}
+            </p>
+          </div>
+          <LanguageSwitcher />
+        </div>
+      </Card>
+
+      <Card className="p-6">
         <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-white">
-          Profile &amp; Preferences
+          {t("profilePreferences")}
         </h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -218,8 +234,8 @@ export function SettingsView({
             <Button type="submit" loading={isPending}>
               <Save className="h-4 w-4" />
               {currencyChanged && convertAmounts
-                ? `Convert to ${currency} & save`
-                : "Save changes"}
+                ? t("convertAndSave", { currency })
+                : t("saveChanges")}
             </Button>
           </div>
         </form>

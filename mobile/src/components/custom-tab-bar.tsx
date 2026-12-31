@@ -11,19 +11,21 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { useAuth } from "@/providers/auth-provider";
+import { useLanguage } from "@/providers/language-provider";
 import { useNav } from "@/providers/nav-provider";
 import { FONT, RADII } from "@/constants/theme";
+import type { TranslationKey } from "@/lib/i18n";
 
 type TabBarProps = Parameters<
   NonNullable<React.ComponentProps<typeof Tabs>["tabBar"]>
 >[0];
 
-const TAB_META: Record<string, { label: string; icon: LucideIcon }> = {
-  index: { label: "Overview", icon: LayoutDashboard },
-  transactions: { label: "Transactions", icon: ArrowLeftRight },
-  budgets: { label: "Budgets", icon: PiggyBank },
-  accounts: { label: "Accounts", icon: CreditCard },
-  more: { label: "More", icon: MoreHorizontal },
+const TAB_META: Record<string, { labelKey: TranslationKey; icon: LucideIcon }> = {
+  index: { labelKey: "navOverview", icon: LayoutDashboard },
+  transactions: { labelKey: "navTransactions", icon: ArrowLeftRight },
+  budgets: { labelKey: "navBudgets", icon: PiggyBank },
+  accounts: { labelKey: "navAccounts", icon: CreditCard },
+  more: { labelKey: "navMore", icon: MoreHorizontal },
 };
 
 /**
@@ -39,6 +41,7 @@ export function CustomTabBar({
   insets,
 }: TabBarProps) {
   const { colors, isDark } = useAuth();
+  const { t } = useLanguage();
   const { isWideLayout } = useNav();
 
   if (isWideLayout) return null;
@@ -73,9 +76,11 @@ export function CustomTabBar({
           const isFocused = state.index === index;
           const options = descriptors[route.key]?.options;
           const meta = TAB_META[route.name];
-          const label =
-            meta?.label ??
-            (typeof options?.title === "string" ? options.title : route.name);
+          const label = meta
+            ? t(meta.labelKey)
+            : typeof options?.title === "string"
+              ? options.title
+              : route.name;
           const Icon = meta?.icon ?? MoreHorizontal;
 
           const onPress = () => {

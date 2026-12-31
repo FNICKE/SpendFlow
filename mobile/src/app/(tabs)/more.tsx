@@ -16,6 +16,8 @@ import {
   Tags,
 } from "lucide-react-native";
 import { useAuth } from "@/providers/auth-provider";
+import { useLanguage } from "@/providers/language-provider";
+import { LANGUAGES } from "@/lib/i18n";
 import { FONT, RADII } from "@/constants/theme";
 import { Button, Card, CenteredColumn, Divider } from "@/components/primitives";
 
@@ -85,6 +87,7 @@ function MenuRow({
 export default function MoreScreen() {
   const { user, profile, isSuperAdmin, isDark, setThemeMode, colors, signOut } =
     useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const router = useRouter();
   const fullName = profile?.full_name || user?.email?.split("@")[0] || "User";
   const initials = fullName
@@ -250,8 +253,50 @@ export default function MoreScreen() {
           />
         </Card>
 
+        <Card style={{ gap: 10 }}>
+          <Text
+            style={{
+              fontFamily: FONT.semibold,
+              fontSize: 13.5,
+              color: colors.foreground,
+            }}
+          >
+            {t("language")}
+          </Text>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            {LANGUAGES.map((lang) => {
+              const active = language === lang.code;
+              return (
+                <Pressable
+                  key={lang.code}
+                  onPress={() => setLanguage(lang.code)}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 9,
+                    borderRadius: RADII.md,
+                    borderWidth: 1,
+                    borderColor: active ? colors.primary : colors.border,
+                    backgroundColor: active ? colors.primarySoft : colors.background,
+                    alignItems: "center",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: active ? FONT.bold : FONT.medium,
+                      fontSize: 12.5,
+                      color: active ? colors.primarySoftFg : colors.foreground,
+                    }}
+                  >
+                    {lang.nativeLabel}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Card>
+
         <Button
-          title="Sign out"
+          title={t("signOut")}
           variant="outline"
           size="lg"
           icon={<LogOut size={16} color={colors.expense} />}

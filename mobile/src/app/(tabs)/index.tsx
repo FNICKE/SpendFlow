@@ -22,6 +22,7 @@ import {
 import { format, parseISO } from "date-fns";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/auth-provider";
+import { useLanguage } from "@/providers/language-provider";
 import {
   formatCompactCurrency,
   formatCurrency,
@@ -74,6 +75,7 @@ export default function DashboardScreen() {
     colors,
     refreshData,
   } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
@@ -300,7 +302,7 @@ export default function DashboardScreen() {
                     color: colors.subtleText,
                   }}
                 >
-                  Welcome back
+                  {t("welcomeBack")}
                 </Text>
                 <Text
                   style={{
