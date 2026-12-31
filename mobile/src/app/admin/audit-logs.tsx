@@ -10,7 +10,7 @@ import { Activity, Search, ShieldAlert } from "lucide-react-native";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/auth-provider";
 import { formatDateTime, sanitizeSearchQuery } from "@/lib/format";
-import { MAX_APP_WIDTH } from "@/constants/theme";
+import { FONT, MAX_APP_WIDTH } from "@/constants/theme";
 import type { AuditAction, AuditLog } from "@/types";
 import {
   Badge,
@@ -163,20 +163,32 @@ export default function AuditLogsScreen() {
                   label={log.action}
                   variant={ACTION_VARIANT[log.action] ?? "neutral"}
                 />
-                <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
+                <Text
+                  style={{
+                    fontFamily: FONT.regular,
+                    fontSize: 11,
+                    color: colors.subtleText,
+                  }}
+                >
                   {formatDateTime(log.created_at)}
                 </Text>
               </View>
               <Text
                 style={{
-                  fontSize: 13,
-                  fontWeight: "700",
+                  fontFamily: FONT.semibold,
+                  fontSize: 13.5,
                   color: colors.foreground,
                 }}
               >
                 {log.summary}
               </Text>
-              <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
+              <Text
+                style={{
+                  fontFamily: FONT.regular,
+                  fontSize: 11.5,
+                  color: colors.mutedForeground,
+                }}
+              >
                 {log.actor_email || "System"} · {log.entity_type}
               </Text>
             </Card>
@@ -192,15 +204,22 @@ export default function AuditLogsScreen() {
       >
         {selected ? (
           <View style={{ gap: 12 }}>
-            <Text selectable style={{ fontSize: 12, color: colors.mutedForeground }}>
+            <Text
+              selectable
+              style={{
+                fontFamily: FONT.regular,
+                fontSize: 12,
+                color: colors.mutedForeground,
+              }}
+            >
               {selected.actor_email || "System"} ·{" "}
               {formatDateTime(selected.created_at)}
             </Text>
             <View style={{ gap: 4 }}>
               <Text
                 style={{
+                  fontFamily: FONT.semibold,
                   fontSize: 12,
-                  fontWeight: "700",
                   color: colors.foreground,
                 }}
               >
@@ -215,7 +234,11 @@ export default function AuditLogsScreen() {
               >
                 <Text
                   selectable
-                  style={{ fontSize: 11, color: colors.foreground }}
+                  style={{
+                    fontFamily: FONT.regular,
+                    fontSize: 11,
+                    color: colors.foreground,
+                  }}
                 >
                   {selected.old_data
                     ? JSON.stringify(selected.old_data, null, 2)
@@ -226,8 +249,8 @@ export default function AuditLogsScreen() {
             <View style={{ gap: 4 }}>
               <Text
                 style={{
+                  fontFamily: FONT.semibold,
                   fontSize: 12,
-                  fontWeight: "700",
                   color: colors.foreground,
                 }}
               >
@@ -242,7 +265,11 @@ export default function AuditLogsScreen() {
               >
                 <Text
                   selectable
-                  style={{ fontSize: 11, color: colors.foreground }}
+                  style={{
+                    fontFamily: FONT.regular,
+                    fontSize: 11,
+                    color: colors.foreground,
+                  }}
                 >
                   {selected.new_data
                     ? JSON.stringify(selected.new_data, null, 2)

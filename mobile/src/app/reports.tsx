@@ -10,6 +10,7 @@ import {
   getMonthRange,
   getRecentMonthKeys,
 } from "@/lib/format";
+import { FONT } from "@/constants/theme";
 import {
   Card,
   CenteredColumn,
@@ -179,8 +180,8 @@ export default function ReportsScreen() {
       <HeroCard style={{ gap: 6 }}>
         <Text
           style={{
+            fontFamily: FONT.semibold,
             fontSize: 11,
-            fontWeight: "700",
             textTransform: "uppercase",
             letterSpacing: 0.8,
             color: colors.heroMutedText,
@@ -191,15 +192,22 @@ export default function ReportsScreen() {
         <Text
           selectable
           style={{
-            fontSize: 28,
-            fontWeight: "800",
+            fontFamily: FONT.extrabold,
+            fontSize: 30,
+            letterSpacing: -0.8,
             color: "#ffffff",
             fontVariant: ["tabular-nums"],
           }}
         >
           {formatCurrency(summary.savings, currency)}
         </Text>
-        <Text style={{ fontSize: 12, color: colors.heroSubText }}>
+        <Text
+          style={{
+            fontFamily: FONT.medium,
+            fontSize: 12.5,
+            color: colors.heroSubText,
+          }}
+        >
           Savings rate: {summary.savingsRate.toFixed(1)}%
         </Text>
       </HeroCard>
@@ -208,8 +216,9 @@ export default function ReportsScreen() {
         <Card style={{ flex: 1, gap: 4 }}>
           <Text
             style={{
+              fontFamily: FONT.semibold,
               fontSize: 11,
-              fontWeight: "700",
+              letterSpacing: 0.5,
               color: colors.mutedForeground,
               textTransform: "uppercase",
             }}
@@ -221,8 +230,9 @@ export default function ReportsScreen() {
             numberOfLines={1}
             adjustsFontSizeToFit
             style={{
-              fontSize: 17,
-              fontWeight: "800",
+              fontFamily: FONT.bold,
+              fontSize: 18,
+              letterSpacing: -0.4,
               color: colors.income,
               fontVariant: ["tabular-nums"],
             }}
@@ -233,8 +243,9 @@ export default function ReportsScreen() {
         <Card style={{ flex: 1, gap: 4 }}>
           <Text
             style={{
+              fontFamily: FONT.semibold,
               fontSize: 11,
-              fontWeight: "700",
+              letterSpacing: 0.5,
               color: colors.mutedForeground,
               textTransform: "uppercase",
             }}
@@ -246,8 +257,9 @@ export default function ReportsScreen() {
             numberOfLines={1}
             adjustsFontSizeToFit
             style={{
-              fontSize: 17,
-              fontWeight: "800",
+              fontFamily: FONT.bold,
+              fontSize: 18,
+              letterSpacing: -0.4,
               color: colors.expense,
               fontVariant: ["tabular-nums"],
             }}
@@ -260,8 +272,9 @@ export default function ReportsScreen() {
       <Card style={{ gap: 4 }}>
         <Text
           style={{
+            fontFamily: FONT.semibold,
             fontSize: 11,
-            fontWeight: "700",
+            letterSpacing: 0.5,
             color: colors.mutedForeground,
             textTransform: "uppercase",
           }}
@@ -270,8 +283,9 @@ export default function ReportsScreen() {
         </Text>
         <Text
           style={{
-            fontSize: 20,
-            fontWeight: "800",
+            fontFamily: FONT.extrabold,
+            fontSize: 22,
+            letterSpacing: -0.5,
             color: colors.foreground,
             fontVariant: ["tabular-nums"],
           }}
@@ -280,9 +294,14 @@ export default function ReportsScreen() {
         </Text>
       </Card>
 
-      <Card style={{ gap: 10 }}>
+      <Card style={{ gap: 12 }}>
         <Text
-          style={{ fontSize: 15, fontWeight: "800", color: colors.foreground }}
+          style={{
+            fontFamily: FONT.bold,
+            fontSize: 15.5,
+            letterSpacing: -0.25,
+            color: colors.foreground,
+          }}
         >
           Monthly Breakdown
         </Text>
@@ -299,8 +318,8 @@ export default function ReportsScreen() {
               >
                 <Text
                   style={{
-                    fontSize: 12,
-                    fontWeight: "700",
+                    fontFamily: FONT.semibold,
+                    fontSize: 12.5,
                     color: colors.foreground,
                   }}
                 >
@@ -308,8 +327,8 @@ export default function ReportsScreen() {
                 </Text>
                 <Text
                   style={{
-                    fontSize: 11,
-                    fontWeight: "700",
+                    fontFamily: FONT.semibold,
+                    fontSize: 11.5,
                     color: m.savings >= 0 ? colors.income : colors.expense,
                     fontVariant: ["tabular-nums"],
                   }}
@@ -336,12 +355,23 @@ export default function ReportsScreen() {
 
       <Card style={{ gap: 12 }}>
         <Text
-          style={{ fontSize: 15, fontWeight: "800", color: colors.foreground }}
+          style={{
+            fontFamily: FONT.bold,
+            fontSize: 15.5,
+            letterSpacing: -0.25,
+            color: colors.foreground,
+          }}
         >
           Top Expense Categories
         </Text>
         {summary.topCats.length === 0 ? (
-          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+          <Text
+            style={{
+              fontFamily: FONT.regular,
+              fontSize: 13,
+              color: colors.mutedForeground,
+            }}
+          >
             No expense data yet.
           </Text>
         ) : (
@@ -355,8 +385,8 @@ export default function ReportsScreen() {
               >
                 <Text
                   style={{
+                    fontFamily: FONT.semibold,
                     fontSize: 13,
-                    fontWeight: "600",
                     color: colors.foreground,
                   }}
                 >
@@ -364,8 +394,8 @@ export default function ReportsScreen() {
                 </Text>
                 <Text
                   style={{
+                    fontFamily: FONT.semibold,
                     fontSize: 12,
-                    fontWeight: "700",
                     color: colors.foreground,
                     fontVariant: ["tabular-nums"],
                   }}

@@ -301,8 +301,9 @@ export default function BudgetsScreen() {
               <View>
                 <Text
                   style={{
+                    fontFamily: FONT.semibold,
                     fontSize: 11,
-                    fontWeight: "700",
+                    letterSpacing: 0.5,
                     textTransform: "uppercase",
                     color: colors.mutedForeground,
                   }}
@@ -312,8 +313,9 @@ export default function BudgetsScreen() {
                 <Text
                   selectable
                   style={{
-                    fontSize: 20,
-                    fontWeight: "800",
+                    fontFamily: FONT.extrabold,
+                    fontSize: 21,
+                    letterSpacing: -0.45,
                     color: colors.foreground,
                     fontVariant: ["tabular-nums"],
                     marginTop: 2,
@@ -322,8 +324,8 @@ export default function BudgetsScreen() {
                   {formatCurrency(totalSpent, currency)}{" "}
                   <Text
                     style={{
-                      fontSize: 14,
-                      fontWeight: "500",
+                      fontFamily: FONT.medium,
+                      fontSize: 13.5,
                       color: colors.mutedForeground,
                     }}
                   >
@@ -402,15 +404,20 @@ export default function BudgetsScreen() {
                       <Text
                         numberOfLines={1}
                         style={{
-                          fontSize: 14,
-                          fontWeight: "700",
+                          fontFamily: FONT.bold,
+                          fontSize: 14.5,
+                          letterSpacing: -0.15,
                           color: colors.foreground,
                         }}
                       >
                         {b.category?.name ?? "Category"}
                       </Text>
                       <Text
-                        style={{ fontSize: 11, color: colors.mutedForeground }}
+                        style={{
+                          fontFamily: FONT.regular,
+                          fontSize: 11.5,
+                          color: colors.subtleText,
+                        }}
                       >
                         {b.percentage.toFixed(0)}% spent
                       </Text>
@@ -447,6 +454,7 @@ export default function BudgetsScreen() {
                 >
                   <Text
                     style={{
+                      fontFamily: FONT.medium,
                       fontSize: 12,
                       color: colors.mutedForeground,
                       fontVariant: ["tabular-nums"],
@@ -466,8 +474,8 @@ export default function BudgetsScreen() {
                       <AlertTriangle size={12} color={colors.expense} />
                       <Text
                         style={{
-                          fontSize: 11,
-                          fontWeight: "700",
+                          fontFamily: FONT.semibold,
+                          fontSize: 11.5,
                           color: colors.expense,
                         }}
                       >
@@ -477,8 +485,8 @@ export default function BudgetsScreen() {
                   ) : (
                     <Text
                       style={{
-                        fontSize: 11,
-                        fontWeight: "700",
+                        fontFamily: FONT.semibold,
+                        fontSize: 11.5,
                         color: warn ? colors.warning : colors.income,
                         fontVariant: ["tabular-nums"],
                       }}
@@ -503,8 +511,8 @@ export default function BudgetsScreen() {
         <View style={{ gap: 6 }}>
           <Text
             style={{
-              fontSize: 12,
-              fontWeight: "600",
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
               color: colors.foreground,
             }}
           >
@@ -539,8 +547,8 @@ export default function BudgetsScreen() {
                   />
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 12,
-                      fontWeight: "600",
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >

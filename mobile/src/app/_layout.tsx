@@ -1,8 +1,9 @@
 import React, { useEffect } from "react";
-import { Text, View } from "react-native";
+import { Alert, AppState, Text, View } from "react-native";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
+import * as Updates from "expo-updates";
 import {
   useFonts,
   Inter_400Regular,
@@ -50,6 +51,44 @@ function RootNavigator() {
       void SplashScreen.hideAsync();
     }
   }, [ready]);
+
+  // Automatically check and apply EAS OTA updates on launch and resume
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+
+    let checking = false;
+    const checkOta = async () => {
+      if (checking) return;
+      checking = true;
+      try {
+        const result = await Updates.checkForUpdateAsync();
+        if (result.isAvailable) {
+          await Updates.fetchUpdateAsync();
+          Alert.alert(
+            "Update Ready",
+            "A new version of SpendFlow has been downloaded. Restart now to apply it?",
+            [
+              { text: "Later", style: "cancel" },
+              {
+                text: "Update now",
+                onPress: () => void Updates.reloadAsync(),
+              },
+            ]
+          );
+        }
+      } catch {
+        // Silent fail when offline or temporarily unreachable
+      } finally {
+        checking = false;
+      }
+    };
+
+    void checkOta();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void checkOta();
+    });
+    return () => sub.remove();
+  }, []);
 
   useEffect(() => {
     if (!ready || !isSupabaseConfigured) return;

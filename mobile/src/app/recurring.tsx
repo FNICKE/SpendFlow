@@ -27,7 +27,7 @@ import type {
   RecurringWithRelations,
   TransactionType,
 } from "@/types";
-import { RADII } from "@/constants/theme";
+import { FONT, RADII } from "@/constants/theme";
 import {
   Badge,
   Button,
@@ -281,15 +281,20 @@ export default function RecurringScreen() {
                       <Text
                         numberOfLines={1}
                         style={{
-                          fontSize: 14,
-                          fontWeight: "700",
+                          fontFamily: FONT.bold,
+                          fontSize: 14.5,
+                          letterSpacing: -0.15,
                           color: colors.foreground,
                         }}
                       >
                         {r.description}
                       </Text>
                       <Text
-                        style={{ fontSize: 11, color: colors.mutedForeground }}
+                        style={{
+                          fontFamily: FONT.regular,
+                          fontSize: 11.5,
+                          color: colors.subtleText,
+                        }}
                       >
                         {r.frequency} · Next: {formatDate(r.next_run_date)}
                       </Text>
@@ -297,8 +302,8 @@ export default function RecurringScreen() {
                   </View>
                   <Text
                     style={{
-                      fontSize: 14,
-                      fontWeight: "800",
+                      fontFamily: FONT.bold,
+                      fontSize: 14.5,
                       color:
                         r.type === "income" ? colors.income : colors.expense,
                       fontVariant: ["tabular-nums"],
@@ -385,7 +390,11 @@ export default function RecurringScreen() {
         />
         <View style={{ gap: 6 }}>
           <Text
-            style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+            style={{
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
+              color: colors.foreground,
+            }}
           >
             Frequency
           </Text>
@@ -407,8 +416,8 @@ export default function RecurringScreen() {
                 >
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 12,
-                      fontWeight: "600",
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >
@@ -426,7 +435,11 @@ export default function RecurringScreen() {
         />
         <View style={{ gap: 6 }}>
           <Text
-            style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+            style={{
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
+              color: colors.foreground,
+            }}
           >
             Account
           </Text>
@@ -448,8 +461,8 @@ export default function RecurringScreen() {
                 >
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 12,
-                      fontWeight: "600",
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >
@@ -462,7 +475,11 @@ export default function RecurringScreen() {
         </View>
         <View style={{ gap: 6 }}>
           <Text
-            style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+            style={{
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
+              color: colors.foreground,
+            }}
           >
             Category (optional)
           </Text>
@@ -484,8 +501,8 @@ export default function RecurringScreen() {
                 >
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 12,
-                      fontWeight: "600",
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >

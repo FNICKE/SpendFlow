@@ -15,7 +15,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth, type ThemeMode } from "@/providers/auth-provider";
 import { CURRENCIES } from "@/constants/spendflow";
 import type { CurrencyCode } from "@/types";
-import { RADII } from "@/constants/theme";
+import { FONT, RADII } from "@/constants/theme";
 import {
   Badge,
   Button,
@@ -205,7 +205,12 @@ export default function SettingsScreen() {
       {/* Appearance */}
       <Card style={{ gap: 10 }}>
         <Text
-          style={{ fontSize: 15, fontWeight: "800", color: colors.foreground }}
+          style={{
+            fontFamily: FONT.bold,
+            fontSize: 15.5,
+            letterSpacing: -0.25,
+            color: colors.foreground,
+          }}
         >
           Appearance
         </Text>
@@ -223,7 +228,12 @@ export default function SettingsScreen() {
       {/* Profile */}
       <Card style={{ gap: 14 }}>
         <Text
-          style={{ fontSize: 15, fontWeight: "800", color: colors.foreground }}
+          style={{
+            fontFamily: FONT.bold,
+            fontSize: 15.5,
+            letterSpacing: -0.25,
+            color: colors.foreground,
+          }}
         >
           Profile &amp; Preferences
         </Text>
@@ -242,7 +252,11 @@ export default function SettingsScreen() {
 
         <View style={{ gap: 6 }}>
           <Text
-            style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+            style={{
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
+              color: colors.foreground,
+            }}
           >
             Default currency
           </Text>
@@ -264,8 +278,8 @@ export default function SettingsScreen() {
                 >
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 12,
-                      fontWeight: "700",
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >
@@ -295,11 +309,22 @@ export default function SettingsScreen() {
       {/* Password */}
       <Card style={{ gap: 10 }}>
         <Text
-          style={{ fontSize: 15, fontWeight: "800", color: colors.foreground }}
+          style={{
+            fontFamily: FONT.bold,
+            fontSize: 15.5,
+            letterSpacing: -0.25,
+            color: colors.foreground,
+          }}
         >
           Password
         </Text>
-        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+        <Text
+          style={{
+            fontFamily: FONT.regular,
+            fontSize: 12.5,
+            color: colors.mutedForeground,
+          }}
+        >
           Update your SpendFlow login password anytime.
         </Text>
         <Button
@@ -321,8 +346,9 @@ export default function SettingsScreen() {
         >
           <Text
             style={{
-              fontSize: 15,
-              fontWeight: "800",
+              fontFamily: FONT.bold,
+              fontSize: 15.5,
+              letterSpacing: -0.25,
               color: colors.foreground,
               flex: 1,
             }}
@@ -334,7 +360,14 @@ export default function SettingsScreen() {
             variant={verifiedFactors.length > 0 ? "income" : "neutral"}
           />
         </View>
-        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+        <Text
+          style={{
+            fontFamily: FONT.regular,
+            fontSize: 12.5,
+            lineHeight: 18,
+            color: colors.mutedForeground,
+          }}
+        >
           Add a 6-digit authenticator code from Google Authenticator, Authy, or
           1Password.
         </Text>
@@ -357,8 +390,8 @@ export default function SettingsScreen() {
               <ShieldCheck size={18} color={colors.income} />
               <Text
                 style={{
+                  fontFamily: FONT.semibold,
                   fontSize: 13,
-                  fontWeight: "700",
                   color: colors.foreground,
                 }}
               >
@@ -382,7 +415,13 @@ export default function SettingsScreen() {
 
         {enrolling ? (
           <View style={{ gap: 10 }}>
-            <Text style={{ fontSize: 12, color: colors.foreground }}>
+            <Text
+              style={{
+                fontFamily: FONT.medium,
+                fontSize: 12.5,
+                color: colors.foreground,
+              }}
+            >
               1. Copy this secret key into your authenticator app:
             </Text>
             <View
@@ -399,8 +438,8 @@ export default function SettingsScreen() {
                 selectable
                 style={{
                   flex: 1,
+                  fontFamily: FONT.semibold,
                   fontSize: 12,
-                  fontWeight: "600",
                   color: colors.foreground,
                 }}
               >

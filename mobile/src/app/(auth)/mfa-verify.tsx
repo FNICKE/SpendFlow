@@ -10,7 +10,7 @@ import { ShieldCheck, LogOut } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/auth-provider";
-import { MAX_AUTH_WIDTH, RADII } from "@/constants/theme";
+import { FONT, MAX_AUTH_WIDTH, RADII } from "@/constants/theme";
 import { Button, Card, CenteredColumn, ErrorBanner, InputField } from "@/components/primitives";
 
 export default function MfaVerifyScreen() {
@@ -101,8 +101,9 @@ export default function MfaVerifyScreen() {
             </View>
             <Text
               style={{
-                fontSize: 21,
-                fontWeight: "800",
+                fontFamily: FONT.bold,
+                fontSize: 22,
+                letterSpacing: -0.45,
                 color: colors.foreground,
                 textAlign: "center",
               }}
@@ -111,10 +112,11 @@ export default function MfaVerifyScreen() {
             </Text>
             <Text
               style={{
-                fontSize: 13,
+                fontFamily: FONT.regular,
+                fontSize: 13.5,
                 color: colors.mutedForeground,
                 textAlign: "center",
-                lineHeight: 19,
+                lineHeight: 20,
               }}
             >
               Enter the 6-digit code from Google Authenticator, Authy, or
@@ -133,8 +135,8 @@ export default function MfaVerifyScreen() {
             placeholder="000000"
             style={{
               textAlign: "center",
+              fontFamily: FONT.bold,
               fontSize: 22,
-              fontWeight: "700",
               letterSpacing: 8,
             }}
           />

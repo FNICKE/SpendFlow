@@ -1,6 +1,6 @@
 import React from "react";
 import { Text, View } from "react-native";
-import Svg, { Circle, G } from "react-native-svg";
+import Svg, { Circle } from "react-native-svg";
 import { useAuth } from "@/providers/auth-provider";
 import { FONT, RADII } from "@/constants/theme";
 import { formatCompactCurrency } from "@/lib/format";
@@ -47,10 +47,11 @@ export function CategoryDonutChart({
   const gap = data.length > 1 ? 3 : 0;
 
   let cumulative = 0;
+  const startOffset = circumference / 4; // Start at 12 o'clock without SVG transforms
   const segments = data.map((slice) => {
     const rawLen = (slice.value / total) * circumference;
     const len = Math.max(2, rawLen - gap);
-    const offset = -cumulative;
+    const offset = startOffset - cumulative;
     cumulative += rawLen;
     return { ...slice, len, offset, pct: (slice.value / total) * 100 };
   });
@@ -67,30 +68,28 @@ export function CategoryDonutChart({
           }}
         >
           <Svg width={size} height={size}>
-            <G rotation="-90" origin={`${size / 2}, ${size / 2}`}>
+            <Circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke={colors.muted}
+              strokeWidth={stroke}
+            />
+            {segments.map((seg) => (
               <Circle
+                key={seg.name}
                 cx={size / 2}
                 cy={size / 2}
                 r={radius}
                 fill="none"
-                stroke={colors.muted}
+                stroke={seg.color}
                 strokeWidth={stroke}
+                strokeDasharray={`${seg.len} ${circumference}`}
+                strokeDashoffset={seg.offset}
+                strokeLinecap="butt"
               />
-              {segments.map((seg) => (
-                <Circle
-                  key={seg.name}
-                  cx={size / 2}
-                  cy={size / 2}
-                  r={radius}
-                  fill="none"
-                  stroke={seg.color}
-                  strokeWidth={stroke}
-                  strokeDasharray={`${seg.len} ${circumference}`}
-                  strokeDashoffset={seg.offset}
-                  strokeLinecap="butt"
-                />
-              ))}
-            </G>
+            ))}
           </Svg>
           <View
             pointerEvents="none"

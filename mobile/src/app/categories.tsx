@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/auth-provider";
 import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/constants/spendflow";
 import type { Category, TransactionType } from "@/types";
-import { RADII } from "@/constants/theme";
+import { FONT, RADII } from "@/constants/theme";
 import {
   Button,
   Card,
@@ -155,8 +155,9 @@ export default function CategoriesScreen() {
                 </View>
                 <Text
                   style={{
+                    fontFamily: FONT.semibold,
                     fontSize: 15,
-                    fontWeight: "700",
+                    letterSpacing: -0.15,
                     color: colors.foreground,
                   }}
                 >
@@ -192,7 +193,11 @@ export default function CategoriesScreen() {
 
         <View style={{ gap: 6 }}>
           <Text
-            style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+            style={{
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
+              color: colors.foreground,
+            }}
           >
             Color
           </Text>
@@ -216,7 +221,11 @@ export default function CategoriesScreen() {
 
         <View style={{ gap: 6 }}>
           <Text
-            style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+            style={{
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
+              color: colors.foreground,
+            }}
           >
             Icon
           </Text>

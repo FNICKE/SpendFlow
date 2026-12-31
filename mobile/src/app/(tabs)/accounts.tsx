@@ -290,7 +290,13 @@ export default function AccountsScreen() {
           >
             {formatCurrency(totalBalance, currency)}
           </Text>
-          <Text style={{ fontSize: 12, color: colors.heroSubText }}>
+          <Text
+            style={{
+              fontFamily: FONT.medium,
+              fontSize: 12,
+              color: colors.heroSubText,
+            }}
+          >
             Opening balances + income − expenses + internal transfers
           </Text>
         </HeroCard>
@@ -362,8 +368,9 @@ export default function AccountsScreen() {
                       <Text
                         numberOfLines={1}
                         style={{
+                          fontFamily: FONT.bold,
                           fontSize: 15,
-                          fontWeight: "700",
+                          letterSpacing: -0.2,
                           color: colors.foreground,
                         }}
                       >
@@ -384,15 +391,20 @@ export default function AccountsScreen() {
 
                 <View>
                   <Text
-                    style={{ fontSize: 11, color: colors.mutedForeground }}
+                    style={{
+                      fontFamily: FONT.medium,
+                      fontSize: 11.5,
+                      color: colors.mutedForeground,
+                    }}
                   >
                     Current balance
                   </Text>
                   <Text
                     selectable
                     style={{
-                      fontSize: 21,
-                      fontWeight: "800",
+                      fontFamily: FONT.extrabold,
+                      fontSize: 22,
+                      letterSpacing: -0.5,
                       color:
                         currentBal >= 0 ? colors.foreground : colors.expense,
                       fontVariant: ["tabular-nums"],
@@ -402,8 +414,9 @@ export default function AccountsScreen() {
                   </Text>
                   <Text
                     style={{
-                      fontSize: 11,
-                      color: colors.mutedForeground,
+                      fontFamily: FONT.regular,
+                      fontSize: 11.5,
+                      color: colors.subtleText,
                       marginTop: 2,
                     }}
                   >
@@ -428,8 +441,9 @@ export default function AccountsScreen() {
             >
               <Text
                 style={{
-                  fontSize: 15,
-                  fontWeight: "800",
+                  fontFamily: FONT.bold,
+                  fontSize: 15.5,
+                  letterSpacing: -0.25,
                   color: colors.foreground,
                 }}
               >
@@ -459,8 +473,8 @@ export default function AccountsScreen() {
                   >
                     <Text
                       style={{
+                        fontFamily: FONT.semibold,
                         fontSize: 13,
-                        fontWeight: "700",
                         color: colors.foreground,
                       }}
                     >
@@ -469,8 +483,8 @@ export default function AccountsScreen() {
                     <ArrowRight size={13} color={colors.mutedForeground} />
                     <Text
                       style={{
+                        fontFamily: FONT.semibold,
                         fontSize: 13,
-                        fontWeight: "700",
                         color: colors.foreground,
                       }}
                     >
@@ -478,7 +492,11 @@ export default function AccountsScreen() {
                     </Text>
                   </View>
                   <Text
-                    style={{ fontSize: 11, color: colors.mutedForeground }}
+                    style={{
+                      fontFamily: FONT.regular,
+                      fontSize: 11.5,
+                      color: colors.subtleText,
+                    }}
                   >
                     {formatDate(tr.transfer_date)}
                     {tr.description ? ` · ${tr.description}` : ""}
@@ -493,8 +511,8 @@ export default function AccountsScreen() {
                 >
                   <Text
                     style={{
-                      fontSize: 13,
-                      fontWeight: "800",
+                      fontFamily: FONT.bold,
+                      fontSize: 13.5,
                       color: colors.primary,
                       fontVariant: ["tabular-nums"],
                     }}
@@ -528,8 +546,8 @@ export default function AccountsScreen() {
         <View style={{ gap: 6 }}>
           <Text
             style={{
-              fontSize: 12,
-              fontWeight: "600",
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
               color: colors.foreground,
             }}
           >
@@ -553,8 +571,8 @@ export default function AccountsScreen() {
                 >
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 12,
-                      fontWeight: "600",
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >
@@ -597,8 +615,8 @@ export default function AccountsScreen() {
         <View style={{ gap: 6 }}>
           <Text
             style={{
-              fontSize: 12,
-              fontWeight: "600",
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
               color: colors.foreground,
             }}
           >
@@ -622,8 +640,8 @@ export default function AccountsScreen() {
                 >
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 12,
-                      fontWeight: "600",
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >
@@ -638,8 +656,8 @@ export default function AccountsScreen() {
         <View style={{ gap: 6 }}>
           <Text
             style={{
-              fontSize: 12,
-              fontWeight: "600",
+              fontFamily: FONT.semibold,
+              fontSize: 12.5,
               color: colors.foreground,
             }}
           >
@@ -663,8 +681,8 @@ export default function AccountsScreen() {
                 >
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 12,
-                      fontWeight: "600",
                       color: active ? colors.primarySoftFg : colors.foreground,
                     }}
                   >

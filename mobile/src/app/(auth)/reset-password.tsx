@@ -11,7 +11,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/auth-provider";
-import { MAX_AUTH_WIDTH, RADII } from "@/constants/theme";
+import { FONT, MAX_AUTH_WIDTH, RADII } from "@/constants/theme";
 import { Button, Card, CenteredColumn, ErrorBanner, InputField } from "@/components/primitives";
 
 export default function ResetPasswordScreen() {
@@ -73,8 +73,9 @@ export default function ResetPasswordScreen() {
           <View>
             <Text
               style={{
-                fontSize: 22,
-                fontWeight: "800",
+                fontFamily: FONT.bold,
+                fontSize: 23,
+                letterSpacing: -0.5,
                 color: colors.foreground,
               }}
             >
@@ -82,9 +83,10 @@ export default function ResetPasswordScreen() {
             </Text>
             <Text
               style={{
-                fontSize: 13,
+                fontFamily: FONT.regular,
+                fontSize: 13.5,
                 color: colors.mutedForeground,
-                marginTop: 2,
+                marginTop: 4,
               }}
             >
               Choose a strong password with at least 8 characters.

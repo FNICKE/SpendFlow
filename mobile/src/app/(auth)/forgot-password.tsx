@@ -12,7 +12,7 @@ import { CheckCircle2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/auth-provider";
-import { MAX_AUTH_WIDTH, RADII } from "@/constants/theme";
+import { FONT, MAX_AUTH_WIDTH, RADII } from "@/constants/theme";
 import { Button, Card, CenteredColumn, ErrorBanner, InputField } from "@/components/primitives";
 
 export default function ForgotPasswordScreen() {
@@ -73,8 +73,9 @@ export default function ForgotPasswordScreen() {
           </View>
           <Text
             style={{
-              fontSize: 20,
-              fontWeight: "800",
+              fontFamily: FONT.extrabold,
+              fontSize: 21,
+              letterSpacing: -0.45,
               color: colors.foreground,
             }}
           >
@@ -82,7 +83,8 @@ export default function ForgotPasswordScreen() {
           </Text>
           <Text
             style={{
-              fontSize: 13,
+              fontFamily: FONT.regular,
+              fontSize: 13.5,
               color: colors.mutedForeground,
               textAlign: "center",
               lineHeight: 20,
@@ -121,8 +123,9 @@ export default function ForgotPasswordScreen() {
           <View>
             <Text
               style={{
-                fontSize: 22,
-                fontWeight: "800",
+                fontFamily: FONT.bold,
+                fontSize: 23,
+                letterSpacing: -0.5,
                 color: colors.foreground,
               }}
             >
@@ -130,9 +133,10 @@ export default function ForgotPasswordScreen() {
             </Text>
             <Text
               style={{
-                fontSize: 13,
+                fontFamily: FONT.regular,
+                fontSize: 13.5,
                 color: colors.mutedForeground,
-                marginTop: 2,
+                marginTop: 4,
               }}
             >
               Enter your email and we&apos;ll send a link to reset your
@@ -161,15 +165,21 @@ export default function ForgotPasswordScreen() {
           <View
             style={{ flexDirection: "row", justifyContent: "center", gap: 4 }}
           >
-            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+            <Text
+              style={{
+                fontFamily: FONT.regular,
+                fontSize: 13,
+                color: colors.mutedForeground,
+              }}
+            >
               Remember your password?
             </Text>
             <Link href="/(auth)/login" asChild>
               <Pressable hitSlop={8}>
                 <Text
                   style={{
+                    fontFamily: FONT.semibold,
                     fontSize: 13,
-                    fontWeight: "700",
                     color: colors.primary,
                   }}
                 >

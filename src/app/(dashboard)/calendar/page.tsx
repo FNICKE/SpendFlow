@@ -17,23 +17,54 @@ export interface CalendarTransactionRow extends TransactionWithRelations {
   owner_email?: string;
 }
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const PAGE_SIZE = 1000;
+const MAX_ROWS = 5000;
+
+function isValidDateStr(value: string | undefined): value is string {
+  if (!value || !DATE_RE.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 export default async function CalendarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string; date?: string; user?: string }>;
+  searchParams: Promise<{
+    month?: string;
+    date?: string;
+    from?: string;
+    to?: string;
+    user?: string;
+  }>;
 }) {
   const params = await searchParams;
   const { supabase, user, profile } = await getCurrentUserContext();
   const isSuperAdmin = profile.role === "super_admin";
 
-  const { monthKey, monthStart, monthEnd, label } = getMonthRange(params.month);
   const todayStr = getLocalTodayString();
-  const defaultSelected =
-    params.date && /^\d{4}-\d{2}-\d{2}$/.test(params.date)
-      ? params.date
-      : todayStr.startsWith(monthKey)
-        ? todayStr
-        : monthStart;
+  const baseMonth = getMonthRange(params.month);
+
+  let rangeFrom = isValidDateStr(params.from) ? params.from : baseMonth.monthStart;
+  let rangeTo = isValidDateStr(params.to) ? params.to : baseMonth.monthEnd;
+  if (rangeFrom > rangeTo) {
+    const tmp = rangeFrom;
+    rangeFrom = rangeTo;
+    rangeTo = tmp;
+  }
+
+  // Month grid focuses on explicit ?month=, otherwise the end of the selected range
+  const focusMonthKey =
+    params.month && /^\d{4}-\d{2}$/.test(params.month)
+      ? params.month
+      : rangeTo.slice(0, 7);
+  const { monthKey, monthStart, monthEnd, label } = getMonthRange(focusMonthKey);
+
+  const defaultSelected = isValidDateStr(params.date)
+    ? params.date
+    : todayStr >= rangeFrom && todayStr <= rangeTo
+      ? todayStr
+      : rangeTo;
 
   // Regular users are strictly locked to their own records.
   // Super admins may pick "all" or any specific user UUID.
@@ -46,29 +77,50 @@ export default async function CalendarPage({
         : user.id
     : user.id;
 
-  let txQuery = supabase
-    .from("transactions")
-    .select(
-      "*, accounts(id, name, type), categories(id, name, color, icon, type)"
-    )
-    .gte("transaction_date", monthStart)
-    .lte("transaction_date", monthEnd)
-    .order("transaction_date", { ascending: false })
-    .order("created_at", { ascending: false });
+  const isCustomRange =
+    rangeFrom !== monthStart || rangeTo !== monthEnd;
 
-  if (selectedUserParam !== "all") {
-    txQuery = txQuery.eq("user_id", selectedUserParam);
+  // Paginate up to 5,000 rows so full-year ranges never truncate silently at 1,000
+  const allRows: TransactionWithRelations[] = [];
+  let fetchError: string | null = null;
+  let truncated = false;
+
+  for (let offset = 0; offset < MAX_ROWS; offset += PAGE_SIZE) {
+    let txQuery = supabase
+      .from("transactions")
+      .select(
+        "*, accounts(id, name, type), categories(id, name, color, icon, type)"
+      )
+      .gte("transaction_date", rangeFrom)
+      .lte("transaction_date", rangeTo)
+      .order("transaction_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .range(offset, offset + PAGE_SIZE - 1);
+
+    if (selectedUserParam !== "all") {
+      txQuery = txQuery.eq("user_id", selectedUserParam);
+    }
+
+    const { data, error } = await txQuery;
+    if (error) {
+      fetchError = error.message;
+      break;
+    }
+
+    const batch = (data ?? []) as unknown as TransactionWithRelations[];
+    allRows.push(...batch);
+    if (batch.length < PAGE_SIZE) break;
+    if (offset + PAGE_SIZE >= MAX_ROWS) {
+      truncated = true;
+    }
   }
 
-  const [txRes, profilesRes] = await Promise.all([
-    txQuery,
-    isSuperAdmin
-      ? supabase
-          .from("profiles")
-          .select("id, full_name, email, currency")
-          .order("full_name", { ascending: true })
-      : Promise.resolve({ data: null }),
-  ]);
+  const profilesRes = isSuperAdmin
+    ? await supabase
+        .from("profiles")
+        .select("id, full_name, email, currency")
+        .order("full_name", { ascending: true })
+    : { data: null };
 
   const userOptions: CalendarUserOption[] = isSuperAdmin
     ? (profilesRes.data ?? []).map((p) => ({
@@ -84,9 +136,7 @@ export default async function CalendarPage({
     (profilesRes.data ?? []).map((p) => [p.id, p])
   );
 
-  const transactions: CalendarTransactionRow[] = (
-    (txRes.data ?? []) as unknown as TransactionWithRelations[]
-  ).map((tx) => {
+  const transactions: CalendarTransactionRow[] = allRows.map((tx) => {
     if (!isSuperAdmin) return tx;
     const owner = profileMap.get(tx.user_id);
     return {
@@ -105,8 +155,10 @@ export default async function CalendarPage({
     <CalendarView
       monthKey={monthKey}
       monthLabel={label}
-      monthStart={monthStart}
-      monthEnd={monthEnd}
+      rangeFrom={rangeFrom}
+      rangeTo={rangeTo}
+      isCustomRange={isCustomRange}
+      truncated={truncated}
       selectedDate={defaultSelected}
       todayStr={todayStr}
       currency={displayCurrency}
@@ -114,7 +166,7 @@ export default async function CalendarPage({
       isSuperAdmin={isSuperAdmin}
       selectedUser={selectedUserParam}
       userOptions={userOptions}
-      errorMessage={txRes.error?.message ?? null}
+      errorMessage={fetchError}
     />
   );
 }

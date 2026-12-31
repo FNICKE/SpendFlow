@@ -7,7 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/auth-provider";
 import { getLocalTodayString } from "@/lib/format";
 import type { TransactionType, TransactionWithRelations } from "@/types";
-import { RADII } from "@/constants/theme";
+import { FONT, RADII } from "@/constants/theme";
 import {
   Button,
   ErrorBanner,
@@ -243,7 +243,7 @@ export function TransactionSheet({
         onChangeText={setAmount}
         keyboardType="decimal-pad"
         placeholder="0.00"
-        style={{ fontSize: 18, fontWeight: "700" }}
+        style={{ fontFamily: FONT.bold, fontSize: 18 }}
       />
 
       <InputField
@@ -255,7 +255,11 @@ export function TransactionSheet({
 
       <View style={{ gap: 6 }}>
         <Text
-          style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+          style={{
+            fontFamily: FONT.semibold,
+            fontSize: 12.5,
+            color: colors.foreground,
+          }}
         >
           Account
         </Text>
@@ -277,8 +281,8 @@ export function TransactionSheet({
               >
                 <Text
                   style={{
+                    fontFamily: FONT.semibold,
                     fontSize: 12,
-                    fontWeight: "600",
                     color: active ? colors.primarySoftFg : colors.foreground,
                   }}
                 >
@@ -292,7 +296,11 @@ export function TransactionSheet({
 
       <View style={{ gap: 6 }}>
         <Text
-          style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+          style={{
+            fontFamily: FONT.semibold,
+            fontSize: 12.5,
+            color: colors.foreground,
+          }}
         >
           Category
         </Text>
@@ -310,8 +318,8 @@ export function TransactionSheet({
           >
             <Text
               style={{
+                fontFamily: FONT.semibold,
                 fontSize: 12,
-                fontWeight: "600",
                 color: !categoryId ? colors.primarySoftFg : colors.foreground,
               }}
             >
@@ -346,8 +354,8 @@ export function TransactionSheet({
                 />
                 <Text
                   style={{
+                    fontFamily: FONT.semibold,
                     fontSize: 12,
-                    fontWeight: "600",
                     color: active ? colors.primarySoftFg : colors.foreground,
                   }}
                 >
@@ -373,7 +381,11 @@ export function TransactionSheet({
 
       <View style={{ gap: 6 }}>
         <Text
-          style={{ fontSize: 12, fontWeight: "600", color: colors.foreground }}
+          style={{
+            fontFamily: FONT.semibold,
+            fontSize: 12.5,
+            color: colors.foreground,
+          }}
         >
           Receipt (optional, max 5 MB)
         </Text>
@@ -395,7 +407,13 @@ export function TransactionSheet({
               style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
             >
               <Paperclip size={14} color={colors.foreground} />
-              <Text style={{ fontSize: 12, color: colors.foreground }}>
+              <Text
+                style={{
+                  fontFamily: FONT.regular,
+                  fontSize: 12,
+                  color: colors.foreground,
+                }}
+              >
                 Current receipt attached
               </Text>
             </View>
@@ -406,9 +424,9 @@ export function TransactionSheet({
               <Trash2 size={14} color={colors.expense} />
               <Text
                 style={{
+                  fontFamily: FONT.semibold,
                   fontSize: 12,
                   color: colors.expense,
-                  fontWeight: "600",
                 }}
               >
                 Remove
@@ -436,8 +454,8 @@ export function TransactionSheet({
           <UploadCloud size={18} color={colors.mutedForeground} />
           <Text
             style={{
+              fontFamily: FONT.semibold,
               fontSize: 12,
-              fontWeight: "600",
               color: colors.foreground,
             }}
             numberOfLines={1}

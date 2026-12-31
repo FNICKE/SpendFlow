@@ -6,6 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/auth-provider";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { CurrencyCode, Profile } from "@/types";
+import { FONT } from "@/constants/theme";
 import {
   Badge,
   Button,
@@ -154,8 +155,9 @@ export default function AdminScreen() {
           <Card key={k.label} style={{ width: "48%", gap: 4 }}>
             <Text
               style={{
+                fontFamily: FONT.semibold,
                 fontSize: 11,
-                fontWeight: "700",
+                letterSpacing: 0.5,
                 color: colors.mutedForeground,
                 textTransform: "uppercase",
               }}
@@ -164,8 +166,9 @@ export default function AdminScreen() {
             </Text>
             <Text
               style={{
-                fontSize: 20,
-                fontWeight: "800",
+                fontFamily: FONT.extrabold,
+                fontSize: 22,
+                letterSpacing: -0.4,
                 color: colors.foreground,
                 fontVariant: ["tabular-nums"],
               }}
@@ -180,8 +183,9 @@ export default function AdminScreen() {
         <Card style={{ gap: 6 }}>
           <Text
             style={{
+              fontFamily: FONT.semibold,
               fontSize: 11,
-              fontWeight: "700",
+              letterSpacing: 0.5,
               color: colors.mutedForeground,
               textTransform: "uppercase",
             }}
@@ -193,10 +197,23 @@ export default function AdminScreen() {
               key={cur}
               style={{ flexDirection: "row", justifyContent: "space-between" }}
             >
-              <Text style={{ fontSize: 13, fontWeight: "700", color: colors.foreground }}>
+              <Text
+                style={{
+                  fontFamily: FONT.bold,
+                  fontSize: 13,
+                  color: colors.foreground,
+                }}
+              >
                 {cur}
               </Text>
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+              <Text
+                style={{
+                  fontFamily: FONT.medium,
+                  fontSize: 12,
+                  color: colors.mutedForeground,
+                  fontVariant: ["tabular-nums"],
+                }}
+              >
                 In {formatCurrency(v.income, cur)} · Out{" "}
                 {formatCurrency(v.expense, cur)}
               </Text>
@@ -227,8 +244,8 @@ export default function AdminScreen() {
               >
                 <Text
                   style={{
-                    fontSize: 14,
-                    fontWeight: "700",
+                    fontFamily: FONT.bold,
+                    fontSize: 14.5,
                     color: colors.foreground,
                   }}
                 >
@@ -241,7 +258,11 @@ export default function AdminScreen() {
               </View>
               <Text
                 selectable
-                style={{ fontSize: 12, color: colors.mutedForeground }}
+                style={{
+                  fontFamily: FONT.regular,
+                  fontSize: 12,
+                  color: colors.mutedForeground,
+                }}
               >
                 {p.email ?? "No email"} · {p.currency}
               </Text>
@@ -265,21 +286,27 @@ export default function AdminScreen() {
                 <View>
                   <Text
                     style={{
+                      fontFamily: FONT.semibold,
                       fontSize: 14,
-                      fontWeight: "700",
                       color: colors.foreground,
                     }}
                   >
                     {a.name}
                   </Text>
-                  <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+                  <Text
+                    style={{
+                      fontFamily: FONT.regular,
+                      fontSize: 12,
+                      color: colors.subtleText,
+                    }}
+                  >
                     {owner?.full_name || "User"} · {a.type}
                   </Text>
                 </View>
                 <Text
                   style={{
-                    fontSize: 13,
-                    fontWeight: "800",
+                    fontFamily: FONT.bold,
+                    fontSize: 13.5,
                     color: colors.foreground,
                     fontVariant: ["tabular-nums"],
                   }}
@@ -309,22 +336,28 @@ export default function AdminScreen() {
                   <Text
                     numberOfLines={1}
                     style={{
-                      fontSize: 13,
-                      fontWeight: "700",
+                      fontFamily: FONT.semibold,
+                      fontSize: 13.5,
                       color: colors.foreground,
                     }}
                   >
                     {tx.description || "Untitled"}
                   </Text>
-                  <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
+                  <Text
+                    style={{
+                      fontFamily: FONT.regular,
+                      fontSize: 11.5,
+                      color: colors.subtleText,
+                    }}
+                  >
                     {owner?.full_name || "User"} ·{" "}
                     {formatDate(tx.transaction_date)}
                   </Text>
                 </View>
                 <Text
                   style={{
-                    fontSize: 13,
-                    fontWeight: "800",
+                    fontFamily: FONT.bold,
+                    fontSize: 13.5,
                     color:
                       tx.type === "income" ? colors.income : colors.expense,
                     fontVariant: ["tabular-nums"],
