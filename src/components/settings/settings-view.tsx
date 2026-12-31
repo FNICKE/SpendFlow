@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Download, KeyRound, Save } from "lucide-react";
+import { ArrowRightLeft, Download, KeyRound, Save } from "lucide-react";
 import { updateProfile } from "@/actions/profile";
 import { CURRENCIES } from "@/lib/constants";
 import type { CurrencyCode, Profile } from "@/lib/types";
-import { Button, Card, Input, Label, Select } from "@/components/ui/primitives";
+import { formatCurrency } from "@/lib/utils";
+import { Badge, Button, Card, Input, Label, Select } from "@/components/ui/primitives";
 import {
   MfaSettings,
   type TotpFactorSummary,
@@ -28,6 +29,52 @@ export function SettingsView({
   const [monthStartDay, setMonthStartDay] = useState(
     String(profile.month_start_day ?? 1)
   );
+  const [convertAmounts, setConvertAmounts] = useState(true);
+  const [fxPreview, setFxPreview] = useState<{
+    from: CurrencyCode;
+    to: CurrencyCode;
+    rate: number;
+    source: "live" | "fallback";
+  } | null>(null);
+  const [loadingRate, setLoadingRate] = useState(false);
+
+  const currencyChanged = currency !== profile.currency;
+  const activeFxPreview =
+    currencyChanged &&
+    fxPreview?.from === profile.currency &&
+    fxPreview?.to === currency
+      ? fxPreview
+      : null;
+
+  useEffect(() => {
+    if (!currencyChanged) return;
+    let active = true;
+    const loadRate = async () => {
+      try {
+        const res = await fetch(`/api/rates?from=${profile.currency}&to=${currency}`);
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as {
+          rate?: number;
+          source?: "live" | "fallback";
+        };
+        if (!active || typeof data.rate !== "number") return;
+        setFxPreview({
+          from: profile.currency,
+          to: currency,
+          rate: data.rate,
+          source: data.source === "fallback" ? "fallback" : "live",
+        });
+      } catch {
+        // ignore preview fetch errors
+      } finally {
+        if (active) setLoadingRate(false);
+      }
+    };
+    void loadRate();
+    return () => {
+      active = false;
+    };
+  }, [currencyChanged, profile.currency, currency]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,12 +83,19 @@ export function SettingsView({
         full_name: fullName,
         currency,
         month_start_day: monthStartDay,
+        convertAmounts,
       });
       if (!result.success) {
         toast.error(result.error ?? "Failed to update settings.");
         return;
       }
-      toast.success("Profile settings saved.");
+      if (result.data?.converted) {
+        toast.success(
+          `Converted ${result.data.from} → ${result.data.to} (1 ${result.data.from} = ${result.data.rate} ${result.data.to}) and saved.`
+        );
+      } else {
+        toast.success("Profile settings saved.");
+      }
     });
   };
 
@@ -83,7 +137,11 @@ export function SettingsView({
               <Select
                 id="set-currency"
                 value={currency}
-                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                onChange={(e) => {
+                  const next = e.target.value as CurrencyCode;
+                  setCurrency(next);
+                  setLoadingRate(next !== profile.currency);
+                }}
               >
                 {CURRENCIES.map((c) => (
                   <option key={c.code} value={c.code}>
@@ -107,10 +165,61 @@ export function SettingsView({
             </div>
           </div>
 
+          {currencyChanged && (
+            <div className="rounded-xl border border-primary/25 bg-primary-soft/50 p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <ArrowRightLeft className="h-4 w-4 text-primary" />
+                  <span>
+                    {profile.currency} → {currency}
+                  </span>
+                </div>
+                {activeFxPreview && (
+                  <Badge variant={activeFxPreview.source === "live" ? "income" : "warning"}>
+                    {activeFxPreview.source === "live" ? "Live rate" : "Estimated rate"}
+                  </Badge>
+                )}
+              </div>
+
+              {loadingRate && !activeFxPreview ? (
+                <p className="text-xs text-muted-foreground">
+                  Fetching live exchange rate...
+                </p>
+              ) : activeFxPreview ? (
+                <div className="space-y-1 text-xs text-muted-foreground">
+                  <p className="font-semibold text-foreground tabular-nums">
+                    1 {activeFxPreview.from} = {activeFxPreview.rate} {activeFxPreview.to}
+                  </p>
+                  <p className="tabular-nums">
+                    Example: {formatCurrency(1000, activeFxPreview.from)} →{" "}
+                    <span className="font-semibold text-foreground">
+                      {formatCurrency(1000 * activeFxPreview.rate, activeFxPreview.to)}
+                    </span>
+                  </p>
+                </div>
+              ) : null}
+
+              <label className="flex items-start gap-2.5 pt-1 text-xs text-foreground cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={convertAmounts}
+                  onChange={(e) => setConvertAmounts(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+                />
+                <span>
+                  Convert all existing account balances, transactions, budgets,
+                  recurring rules, and transfers using this exchange rate.
+                </span>
+              </label>
+            </div>
+          )}
+
           <div className="pt-2">
             <Button type="submit" loading={isPending}>
               <Save className="h-4 w-4" />
-              Save changes
+              {currencyChanged && convertAmounts
+                ? `Convert to ${currency} & save`
+                : "Save changes"}
             </Button>
           </div>
         </form>

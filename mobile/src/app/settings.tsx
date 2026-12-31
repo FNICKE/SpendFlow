@@ -5,6 +5,7 @@ import Constants from "expo-constants";
 import * as Clipboard from "expo-clipboard";
 import * as Updates from "expo-updates";
 import {
+  ArrowRightLeft,
   Copy,
   KeyRound,
   LogOut,
@@ -15,7 +16,8 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { secureStorageAdapter, supabase } from "@/lib/supabase";
-import { formatDateTime } from "@/lib/format";
+import { fetchExchangeRate, type ExchangeRateResult } from "@/lib/exchange-rates";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 import { useAuth, type ThemeMode } from "@/providers/auth-provider";
 import { CURRENCIES } from "@/constants/spendflow";
 import type { CurrencyCode } from "@/types";
@@ -58,6 +60,33 @@ export default function SettingsScreen() {
     String(profile?.month_start_day ?? 1)
   );
   const [savingProfile, setSavingProfile] = useState(false);
+  const [convertAmounts, setConvertAmounts] = useState(true);
+  const [fxPreview, setFxPreview] = useState<ExchangeRateResult | null>(null);
+  const [loadingRate, setLoadingRate] = useState(false);
+
+  const savedCurrency = (profile?.currency ?? "INR") as CurrencyCode;
+  const currencyChanged = currency !== savedCurrency;
+  const activeFxPreview =
+    currencyChanged &&
+    fxPreview?.from === savedCurrency &&
+    fxPreview?.to === currency
+      ? fxPreview
+      : null;
+
+  useEffect(() => {
+    if (!currencyChanged) return;
+    let active = true;
+    void fetchExchangeRate(savedCurrency, currency)
+      .then((res) => {
+        if (active) setFxPreview(res);
+      })
+      .finally(() => {
+        if (active) setLoadingRate(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [currencyChanged, savedCurrency, currency]);
 
   // MFA state
   const [factors, setFactors] = useState<FactorRow[]>([]);
@@ -169,18 +198,31 @@ export default function SettingsScreen() {
     void loadFactors();
   }, [loadFactors]);
 
-  const handleSaveProfile = async () => {
+  const executeSaveProfile = async (doConvert: boolean) => {
     if (!user) return;
     const day = Number.parseInt(monthStartDay, 10);
-    if (!fullName.trim() || !Number.isFinite(day) || day < 1 || day > 28) {
-      Alert.alert(
-        "Invalid settings",
-        "Enter a display name and cycle start day between 1 and 28."
-      );
-      return;
-    }
     setSavingProfile(true);
     try {
+      let appliedRate = 1;
+      if (doConvert && currencyChanged) {
+        const fx =
+          fxPreview &&
+          fxPreview.from === savedCurrency &&
+          fxPreview.to === currency
+            ? fxPreview
+            : await fetchExchangeRate(savedCurrency, currency);
+        appliedRate = fx.rate;
+
+        const { error: rpcErr } = await supabase.rpc("convert_user_currency", {
+          p_new_currency: currency,
+          p_rate: fx.rate,
+        });
+        if (rpcErr) {
+          Alert.alert("Conversion failed", rpcErr.message);
+          return;
+        }
+      }
+
       const { error } = await supabase
         .from("profiles")
         .update({
@@ -194,10 +236,47 @@ export default function SettingsScreen() {
         return;
       }
       await refreshData();
-      Alert.alert("Saved", "Profile settings updated.");
+      Alert.alert(
+        "Saved",
+        doConvert && currencyChanged
+          ? `Converted ${savedCurrency} → ${currency} (1 ${savedCurrency} = ${appliedRate} ${currency}).`
+          : "Profile settings updated."
+      );
     } finally {
       setSavingProfile(false);
     }
+  };
+
+  const handleSaveProfile = () => {
+    if (!user) return;
+    const day = Number.parseInt(monthStartDay, 10);
+    if (!fullName.trim() || !Number.isFinite(day) || day < 1 || day > 28) {
+      Alert.alert(
+        "Invalid settings",
+        "Enter a display name and cycle start day between 1 and 28."
+      );
+      return;
+    }
+
+    if (currencyChanged && convertAmounts) {
+      const rateText = fxPreview
+        ? `1 ${savedCurrency} = ${fxPreview.rate} ${currency}\nExample: ${formatCurrency(1000, savedCurrency)} → ${formatCurrency(1000 * fxPreview.rate, currency)}`
+        : `Using live exchange rate from ${savedCurrency} to ${currency}.`;
+      Alert.alert(
+        `Convert ${savedCurrency} to ${currency}?`,
+        `This converts all your account balances, transactions, budgets, recurring rules, and transfers.\n\n${rateText}`,
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: `Convert & Save`,
+            onPress: () => void executeSaveProfile(true),
+          },
+        ]
+      );
+      return;
+    }
+
+    void executeSaveProfile(false);
   };
 
   const startEnroll = async () => {
@@ -359,7 +438,10 @@ export default function SettingsScreen() {
               return (
                 <Pressable
                   key={c.code}
-                  onPress={() => setCurrency(c.code)}
+                  onPress={() => {
+                    setCurrency(c.code);
+                    setLoadingRate(c.code !== savedCurrency);
+                  }}
                   style={{
                     paddingHorizontal: 11,
                     paddingVertical: 7,
@@ -384,6 +466,127 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        {currencyChanged ? (
+          <View
+            style={{
+              borderRadius: RADII.md,
+              borderWidth: 1,
+              borderColor: colors.primary,
+              backgroundColor: colors.primarySoft,
+              padding: 12,
+              gap: 8,
+            }}
+          >
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+              }}
+            >
+              <View
+                style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+              >
+                <ArrowRightLeft size={14} color={colors.primarySoftFg} />
+                <Text
+                  style={{
+                    fontFamily: FONT.bold,
+                    fontSize: 13,
+                    color: colors.foreground,
+                  }}
+                >
+                  {savedCurrency} → {currency}
+                </Text>
+              </View>
+              {activeFxPreview ? (
+                <Badge
+                  label={activeFxPreview.source === "live" ? "Live rate" : "Estimated"}
+                  variant={activeFxPreview.source === "live" ? "income" : "warning"}
+                />
+              ) : null}
+            </View>
+
+            {loadingRate && !activeFxPreview ? (
+              <Text
+                style={{
+                  fontFamily: FONT.regular,
+                  fontSize: 12,
+                  color: colors.mutedForeground,
+                }}
+              >
+                Fetching live exchange rate...
+              </Text>
+            ) : activeFxPreview ? (
+              <View style={{ gap: 2 }}>
+                <Text
+                  style={{
+                    fontFamily: FONT.semibold,
+                    fontSize: 12.5,
+                    color: colors.foreground,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  1 {activeFxPreview.from} = {activeFxPreview.rate} {activeFxPreview.to}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: FONT.regular,
+                    fontSize: 12,
+                    color: colors.mutedForeground,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
+                  Example: {formatCurrency(1000, activeFxPreview.from)} →{" "}
+                  {formatCurrency(1000 * activeFxPreview.rate, activeFxPreview.to)}
+                </Text>
+              </View>
+            ) : null}
+
+            <Pressable
+              onPress={() => setConvertAmounts((prev) => !prev)}
+              style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+            >
+              <View
+                style={{
+                  width: 18,
+                  height: 18,
+                  borderRadius: 5,
+                  borderWidth: 1.5,
+                  borderColor: colors.primary,
+                  backgroundColor: convertAmounts
+                    ? colors.primary
+                    : "transparent",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {convertAmounts ? (
+                  <Text
+                    style={{
+                      fontFamily: FONT.bold,
+                      fontSize: 11,
+                      color: "#ffffff",
+                    }}
+                  >
+                    ✓
+                  </Text>
+                ) : null}
+              </View>
+              <Text
+                style={{
+                  flexShrink: 1,
+                  fontFamily: FONT.medium,
+                  fontSize: 12,
+                  color: colors.foreground,
+                }}
+              >
+                Convert all balances, transactions &amp; budgets at live rate
+              </Text>
+            </Pressable>
+          </View>
+        ) : null}
+
         <InputField
           label="Budget cycle start day (1–28)"
           value={monthStartDay}
@@ -392,10 +595,14 @@ export default function SettingsScreen() {
         />
 
         <Button
-          title="Save changes"
+          title={
+            currencyChanged && convertAmounts
+              ? `Convert to ${currency} & save`
+              : "Save changes"
+          }
           loading={savingProfile}
           icon={<Save size={16} color="#ffffff" />}
-          onPress={() => void handleSaveProfile()}
+          onPress={handleSaveProfile}
         />
       </Card>
 
